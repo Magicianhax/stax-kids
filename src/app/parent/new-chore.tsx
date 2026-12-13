@@ -1,15 +1,17 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { View } from 'react-native'
+import { Text, View } from 'react-native'
+import { cn } from 'heroui-native/utils'
 
+import { IDEAS } from '@/features/family/chore-icon'
 import { MAX_PURCHASE_USD } from '@/features/family/family'
 import { family, useActiveChild, useFamily } from '@/features/family/family-store'
 import { AmountField, Field } from '@/features/family/ui/fields'
 import { formatMoney, suggestAmounts } from '@/features/market/money'
 import { useMarket } from '@/features/market/use-market'
+import { Icon } from '@/features/shell/ui/icon'
 import { Button, Choice, Screen, Section, Segmented } from '@/features/shell/ui/kit'
-
-const IDEAS = ['Make the bed', 'Tidy your room', 'Wash the dishes', 'Feed the pet', 'Take out the rubbish', 'Homework']
+import { Press } from '@/features/shell/ui/press'
 
 export default function NewChoreScreen() {
   const { children } = useFamily()
@@ -55,7 +57,36 @@ export default function NewChoreScreen() {
       </View>
       <View className="gap-3">
         <Field label="What needs doing?" maxLength={40} onChange={setTitle} value={title} />
-        <Choice onChange={setTitle} options={IDEAS.map((idea) => ({ label: idea, value: idea }))} value={title} />
+        <View accessibilityRole="radiogroup" className="flex-row flex-wrap" style={{ margin: -4 }}>
+          {IDEAS.map((idea) => {
+            const selected = idea.title === title
+            return (
+              <Press
+                accessibilityLabel={idea.title}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected }}
+                className={cn(
+                  'h-24 items-center justify-center gap-2 rounded-3xl px-2',
+                  selected ? 'bg-accent' : 'bg-surface',
+                )}
+                key={idea.title}
+                onPress={() => setTitle(idea.title)}
+                style={{ padding: 4, width: '33.33%' }}
+              >
+                <Icon className={selected ? 'text-accent-foreground' : 'text-foreground'} name={idea.icon} size={28} />
+                <Text
+                  className={cn(
+                    'text-center font-semibold text-xs',
+                    selected ? 'text-accent-foreground' : 'text-foreground',
+                  )}
+                  numberOfLines={2}
+                >
+                  {idea.title}
+                </Text>
+              </Press>
+            )
+          })}
+        </View>
       </View>
       <Section title="How often?">
         <Segmented

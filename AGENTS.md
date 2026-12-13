@@ -35,6 +35,8 @@ Read `README.md` for what the app does.
 - In light mode a company is a block of flat colour, sized by what the child owns. `useCompanyColour()` picks the colour, and text on a
   block is always `text-block-foreground`.
 - One large `Figure` per screen. Put rows in `List`, and never a card inside a card.
+- Icons come from `Icon` in `src/features/shell/ui/icon.tsx`, and only from MaterialCommunityIcons.
+- Streaks, badges and goals are worked out from chores in `profile.ts`. Nothing about them is stored twice.
 - Reach the wallet only through `useWallet()`. It picks Seeker Connect or Mobile Wallet Adapter.
 
 ## Things that surprise people

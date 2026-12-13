@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Alert } from 'react-native'
 
 import { family, useFamily } from '@/features/family/family-store'
+import { Avatar } from '@/features/family/ui/avatar'
 import { NameField } from '@/features/family/ui/fields'
 import { setAppearance, useAppearance } from '@/features/shell/data-access/appearance'
 import { Body, Button, List, Row, Screen, Section, Segmented } from '@/features/shell/ui/kit'
@@ -71,7 +72,7 @@ export default function SettingsScreen() {
       <Section title="Children">
         <List>
           {children.map((child) => (
-            <Row key={child.id} title={child.name} />
+            <Row key={child.id} leading={<Avatar child={child} />} title={child.name} />
           ))}
         </List>
       </Section>

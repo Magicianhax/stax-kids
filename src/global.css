@@ -28,6 +28,17 @@
   --color-down: var(--down);
 }
 
+/* Characters, badges and confetti. Bright in both modes. */
+@theme static {
+  --color-look-1: #ff8f6b;
+  --color-look-2: #86c5ff;
+  --color-look-3: #8fdcb4;
+  --color-look-4: #ffa8c9;
+  --color-look-5: #c3b5fd;
+  --color-look-6: #cbe26a;
+  --color-look-foreground: #141416;
+}
+
 @layer theme {
   :root {
     @variant light {

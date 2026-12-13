@@ -1,6 +1,7 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
+import Animated, { FadeIn } from 'react-native-reanimated'
 
 import { getCompanyOrder, type Holding } from '@/features/family/family'
 import { useActiveChild, useFamily } from '@/features/family/family-store'
@@ -8,6 +9,7 @@ import type { Company } from '@/features/market/api'
 import { formatMoney, formatPercent } from '@/features/market/money'
 import { Logo } from '@/features/market/ui'
 import { useTheme } from '@/features/shell/data-access/use-theme'
+import { Press } from '@/features/shell/ui/press'
 import { layoutBlocks } from './block-layout'
 
 /** A company keeps one colour for a child, from the order they earned them in. */
@@ -46,51 +48,50 @@ export function CompanyBlocks({ companies, currency, holdings, rate }: CompanyBl
         const isLarge = block.width > 240 && block.height > 120
         const hasRoomForName = block.width > 150
         return (
-          <Pressable
-            accessibilityLabel={`${name}, ${value}, ${move}`}
-            accessibilityRole="button"
-            className="absolute justify-between rounded-3xl active:opacity-80"
+          <Animated.View
+            entering={FadeIn.duration(200).delay(i * 50)}
             key={holding.companyId}
-            onPress={() => router.push({ pathname: '/company/[id]', params: { id: holding.companyId } })}
-            style={{
-              backgroundColor: colourOf(holding.companyId),
-              height: block.height,
-              left: block.x,
-              padding: isLarge ? 16 : 12,
-              top: block.y,
-              width: block.width,
-            }}
+            style={{ height: block.height, left: block.x, position: 'absolute', top: block.y, width: block.width }}
           >
-            <View className="flex-row items-center gap-2.5">
-              <Logo company={company} size={isLarge ? 32 : 28} />
-              {hasRoomForName ? (
+            <Press
+              accessibilityLabel={`${name}, ${value}, ${move}`}
+              accessibilityRole="button"
+              className="flex-1 justify-between rounded-3xl"
+              onPress={() => router.push({ pathname: '/company/[id]', params: { id: holding.companyId } })}
+              style={{ flex: 1 }}
+              tint={{ backgroundColor: colourOf(holding.companyId), padding: isLarge ? 16 : 12 }}
+            >
+              <View className="flex-row items-center gap-2.5">
+                <Logo company={company} size={isLarge ? 32 : 28} />
+                {hasRoomForName ? (
+                  <Text
+                    className={`shrink font-semibold text-block-foreground ${isLarge ? 'text-lg' : 'text-base'}`}
+                    numberOfLines={1}
+                  >
+                    {name}
+                  </Text>
+                ) : null}
+              </View>
+              <View className={hasRoomForName ? 'flex-row items-end justify-between gap-2' : 'gap-0.5'}>
                 <Text
-                  className={`shrink font-semibold text-block-foreground ${isLarge ? 'text-lg' : 'text-base'}`}
+                  adjustsFontSizeToFit
+                  className={`shrink font-bold tabular-nums tracking-tight text-block-foreground ${
+                    isLarge ? 'text-5xl' : hasRoomForName ? 'text-3xl' : 'text-2xl'
+                  }`}
                   numberOfLines={1}
                 >
-                  {name}
+                  {value}
                 </Text>
-              ) : null}
-            </View>
-            <View className={hasRoomForName ? 'flex-row items-end justify-between gap-2' : 'gap-0.5'}>
-              <Text
-                adjustsFontSizeToFit
-                className={`shrink font-bold tabular-nums tracking-tight text-block-foreground ${
-                  isLarge ? 'text-5xl' : hasRoomForName ? 'text-3xl' : 'text-2xl'
-                }`}
-                numberOfLines={1}
-              >
-                {value}
-              </Text>
-              <Text
-                className={`font-semibold tabular-nums ${isLarge ? 'text-base' : 'text-sm'} ${
-                  holding.valueUsd < holding.paidUsd ? 'text-block-down' : 'text-block-up'
-                }`}
-              >
-                {move}
-              </Text>
-            </View>
-          </Pressable>
+                <Text
+                  className={`font-semibold tabular-nums ${isLarge ? 'text-base' : 'text-sm'} ${
+                    holding.valueUsd < holding.paidUsd ? 'text-block-down' : 'text-block-up'
+                  }`}
+                >
+                  {move}
+                </Text>
+              </View>
+            </Press>
+          </Animated.View>
         )
       })}
     </View>

@@ -5,6 +5,7 @@ import { atom } from 'nanostores'
 import { storage } from '@/features/shell/data-access/storage'
 import * as rules from './family'
 import { deletePhoto } from './photo'
+import { defaultLook, updateChild } from './profile'
 
 const KEY = 'family'
 
@@ -31,10 +32,13 @@ export const family = {
   get: () => $family.get(),
 
   setUp(name: string, currency: string) {
-    update((current) => rules.addChild({ ...current, currency }, { id: randomUUID(), name }))
+    update((current) => rules.addChild({ ...current, currency }, { id: randomUUID(), name, ...defaultLook(0) }))
   },
   addChild(name: string) {
-    update((current) => rules.addChild(current, { id: randomUUID(), name }))
+    update((current) => rules.addChild(current, { id: randomUUID(), name, ...defaultLook(current.children.length) }))
+  },
+  updateChild(id: string, change: Partial<Omit<rules.Child, 'id'>>) {
+    update((current) => updateChild(current, id, change))
   },
   selectChild(id: string) {
     update((current) => ({ ...current, activeChildId: id }))
@@ -50,7 +54,7 @@ export const family = {
     update((current) => rules.removeChore(current, id))
   },
   submitChore(id: string, companyId: string, photoUri?: string) {
-    update((current) => rules.submitChore(current, id, companyId, photoUri))
+    update((current) => rules.submitChore(current, id, companyId, photoUri, Date.now()))
   },
   sendBack(id: string) {
     const photo = photoOf(id)

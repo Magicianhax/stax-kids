@@ -3,11 +3,13 @@ import { router } from 'expo-router'
 import { View } from 'react-native'
 
 import type { Chore } from '@/features/family/family'
+import { choreIcon } from '@/features/family/chore-icon'
 import { family, useFamily } from '@/features/family/family-store'
 import { formatMoney } from '@/features/market/money'
 import { Logo } from '@/features/market/ui'
 import { useMarket } from '@/features/market/use-market'
 import { schedulePaydayReminder } from '@/features/payday/reminder'
+import { IconTile } from '@/features/shell/ui/icon'
 import { Button, IconButton, List, Row, Screen, Section } from '@/features/shell/ui/kit'
 
 export default function ParentScreen() {
@@ -27,7 +29,7 @@ export default function ParentScreen() {
           </Button>
         ) : undefined
       }
-      right={<IconButton icon="settings-outline" label="Settings" onPress={() => router.push('/parent/settings')} />}
+      right={<IconButton icon="cog-outline" label="Settings" onPress={() => router.push('/parent/settings')} />}
       title="Parents"
     >
       {review.map((chore) => (
@@ -40,6 +42,7 @@ export default function ParentScreen() {
             {todo.map((chore) => (
               <Row
                 key={chore.id}
+                leading={<IconTile name={choreIcon(chore.title)} />}
                 note={children.length > 1 ? nameOf(chore) : undefined}
                 title={chore.title}
                 trailing={
@@ -56,7 +59,7 @@ export default function ParentScreen() {
             ))}
           </List>
         ) : null}
-        <Button icon="add" onPress={() => router.push('/parent/new-chore')} variant="quiet">
+        <Button icon="plus" onPress={() => router.push('/parent/new-chore')} variant="quiet">
           Add a chore
         </Button>
       </Section>

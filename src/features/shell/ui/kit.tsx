@@ -1,14 +1,13 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { router } from 'expo-router'
 import { Select } from 'heroui-native/select'
 import { cn } from 'heroui-native/utils'
-import { Children, type ComponentProps, Fragment, type PropsWithChildren, type ReactNode } from 'react'
+import { Children, Fragment, type PropsWithChildren, type ReactNode } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, type TextProps, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useTheme } from '@/features/shell/data-access/use-theme'
-
-export type IconName = ComponentProps<typeof Ionicons>['name']
+import { Icon, type IconName } from './icon'
+import { Press } from './press'
 
 type ScreenProps = PropsWithChildren<{
   /** Replaces the title bar. */
@@ -27,7 +26,7 @@ export function Screen({ children, footer, header, right, title, titleIcon }: Sc
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       {header ?? (
         <View className="h-14 flex-row items-center px-2">
-          <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} />
+          <IconButton icon="chevron-left" label="Back" onPress={() => router.back()} />
           <View className="flex-1 flex-row items-center justify-center gap-2">
             {titleIcon}
             <Text accessibilityRole="header" className="shrink font-semibold text-lg text-foreground" numberOfLines={1}>
@@ -151,31 +150,30 @@ export function Button({ children, disabled, icon, loading, onPress, variant = '
   const color = variant === 'quiet' ? foreground : onAccent
   const isDisabled = disabled || loading
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       accessibilityState={{ busy: loading, disabled: isDisabled }}
       className={cn(
-        'h-14 flex-row items-center justify-center gap-2 rounded-full px-5 active:opacity-80',
+        'h-14 flex-row items-center justify-center gap-2 rounded-full px-5',
         variant === 'primary' ? 'bg-accent' : 'bg-default',
         isDisabled && !loading && 'opacity-40',
       )}
       disabled={isDisabled}
       onPress={onPress}
     >
-      {loading ? <ActivityIndicator color={color} /> : icon ? <Ionicons color={color} name={icon} size={20} /> : null}
+      {loading ? <ActivityIndicator color={color} /> : icon ? <Icon color={color} name={icon} size={20} /> : null}
       <Text
         className={cn('font-semibold text-base', variant === 'quiet' ? 'text-foreground' : 'text-accent-foreground')}
       >
         {children}
       </Text>
-    </Pressable>
+    </Press>
   )
 }
 
 type IconButtonProps = { filled?: boolean; icon: IconName; label: string; onPress: () => void }
 
 export function IconButton(props: IconButtonProps) {
-  const { foreground } = useTheme()
   return (
     <Pressable
       accessibilityLabel={props.label}
@@ -186,7 +184,7 @@ export function IconButton(props: IconButtonProps) {
       )}
       onPress={props.onPress}
     >
-      <Ionicons color={foreground} name={props.icon} size={22} />
+      <Icon className="text-foreground" name={props.icon} size={24} />
     </Pressable>
   )
 }
@@ -195,7 +193,6 @@ type PickerProps<T> = { options: { label: string; value: T }[]; value: T | undef
 
 /** Pick one of a long list. */
 export function Dropdown({ label, onChange, options, value }: PickerProps<string> & { label: string }) {
-  const { muted } = useTheme()
   const selected = options.find((option) => option.value === value)
   return (
     <Select onValueChange={(option) => option && onChange(option.value)} value={selected}>
@@ -205,7 +202,7 @@ export function Dropdown({ label, onChange, options, value }: PickerProps<string
         variant="unstyled"
       >
         <Text className="font-semibold text-base text-foreground">{selected?.label}</Text>
-        <Ionicons color={muted} name="chevron-down" size={18} />
+        <Icon className="text-muted" name="chevron-down" />
       </Select.Trigger>
       <Select.Portal>
         <Select.Overlay />

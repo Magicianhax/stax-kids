@@ -3,6 +3,8 @@
  * so every money rule here can be tested directly.
  */
 
+import type { Avatar, Colour, Goal } from './profile'
+
 export type Slice = {
   /** Token amount in its smallest unit, as text because it can exceed a safe number. */
   rawAmount: string
@@ -26,12 +28,22 @@ export type Chore = {
   repeats: boolean
   status: ChoreStatus
   createdAt: number
+  /** When the child finished it. */
+  doneAt?: number
   companyId?: string
   photoUri?: string
   slice?: Slice
 }
 
-export type Child = { id: string; name: string }
+export type Child = {
+  id: string
+  name: string
+  avatar?: Avatar
+  colour?: Colour
+  goal?: Goal
+  /** The latest payday this child has been shown. */
+  celebratedAt?: number
+}
 
 /** A signed purchase whose result is not known yet. Kept so a closed app never pays twice. */
 export type Purchase = {
@@ -78,15 +90,15 @@ export function removeChore(family: Family, id: string): Family {
   return { ...family, chores: family.chores.filter((chore) => chore.id !== id || chore.status !== 'todo') }
 }
 
-export function submitChore(family: Family, id: string, companyId: string, photoUri?: string): Family {
+export function submitChore(family: Family, id: string, companyId: string, photoUri?: string, doneAt?: number): Family {
   return updateChores(family, [id], (chore) =>
-    chore.status === 'todo' ? { ...chore, status: 'review', companyId, photoUri } : chore,
+    chore.status === 'todo' ? { ...chore, status: 'review', companyId, doneAt, photoUri } : chore,
   )
 }
 
 export function sendBack(family: Family, id: string): Family {
   return updateChores(family, [id], (chore) =>
-    chore.status === 'review' ? { ...chore, status: 'todo', photoUri: undefined } : chore,
+    chore.status === 'review' ? { ...chore, status: 'todo', doneAt: undefined, photoUri: undefined } : chore,
   )
 }
 
