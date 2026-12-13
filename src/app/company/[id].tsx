@@ -1,16 +1,16 @@
 import { useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native'
+import { ActivityIndicator, Linking, View } from 'react-native'
 
 import { getHoldings } from '@/features/family/family'
 import { useActiveChild, useFamily } from '@/features/family/family-store'
-import { Change, PracticeTag } from '@/features/family/home-screen'
+import { Change } from '@/features/family/ui/balance-card'
+import { describeMove } from '@/features/market/chart-path'
 import { formatMoney } from '@/features/market/money'
 import { Attribution, Logo, PriceChart } from '@/features/market/ui'
-import { describeMove } from '@/features/market/chart-path'
 import { useChart, useMarket } from '@/features/market/use-market'
 import { useTheme } from '@/features/shell/data-access/use-theme'
-import { Body, Button, Choice, Heading, Screen } from '@/features/shell/ui/kit'
+import { Body, Button, Figure, List, Row, Screen, Section, Segmented } from '@/features/shell/ui/kit'
 
 export default function CompanyScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -24,38 +24,36 @@ export default function CompanyScreen() {
   const holding = child ? getHoldings(state, child.id, companies).find((item) => item.companyId === id) : undefined
 
   return (
-    <Screen back title={company?.name}>
-      <View className="flex-row items-center gap-4">
-        <Logo name={company?.name ?? ''} size={64} uri={company?.image} />
-        <Body className="flex-1 text-lg">{company?.about}</Body>
-      </View>
-
-      {holding && rate !== undefined ? (
-        <View className="gap-1">
-          {state.practice ? <PracticeTag /> : null}
-          <Text className="font-display text-5xl tabular-nums text-foreground">
-            {formatMoney(holding.valueUsd * rate, currency)}
-          </Text>
-          <Change amount={(holding.valueUsd - holding.paidUsd) * rate} currency={currency} />
+    <Screen title={company?.name}>
+      <View className="flex-row items-center gap-4 px-1">
+        <View className="flex-1 gap-1">
+          {holding && rate !== undefined ? (
+            <>
+              <Figure>{formatMoney(holding.valueUsd * rate, currency)}</Figure>
+              <Change amount={(holding.valueUsd - holding.paidUsd) * rate} currency={currency} />
+              {state.practice ? <Body className="text-muted">Practice</Body> : null}
+            </>
+          ) : null}
         </View>
-      ) : null}
+        <Logo company={company} size={56} />
+      </View>
 
       <View className="gap-4">
         {chart.data ? (
-          <>
+          <View className="gap-3">
             <PriceChart label={`${company?.name} price over ${days} days`} prices={chart.data.prices} />
-            <Body className="text-muted">{describeMove(chart.data.prices)}</Body>
-          </>
+            <Body className="px-1 text-sm text-muted">{describeMove(chart.data.prices)}</Body>
+          </View>
         ) : chart.error ? (
           <Button icon="refresh" loading={chart.isFetching} onPress={() => void chart.refetch()} variant="quiet">
             Load the chart
           </Button>
         ) : (
-          <View className="h-45 items-center justify-center">
+          <View className="h-52 items-center justify-center">
             <ActivityIndicator color={accent} />
           </View>
         )}
-        <Choice
+        <Segmented
           onChange={setDays}
           options={[
             { label: 'Week', value: 7 },
@@ -66,25 +64,27 @@ export default function CompanyScreen() {
         />
       </View>
 
+      <Body className="px-1">{company?.about}</Body>
+
       {holding && rate !== undefined ? (
-        <View className="gap-3">
-          <Heading>Earned with</Heading>
-          {holding.chores.map(({ id: choreId, slice, title }) => {
-            const transactionId = slice?.transactionId
-            return (
-              <Pressable
-                accessibilityRole={transactionId ? 'link' : undefined}
-                className="min-h-12 flex-row items-center gap-3"
-                disabled={!transactionId}
-                key={choreId}
-                onPress={() => void Linking.openURL(`https://solscan.io/tx/${transactionId}`)}
-              >
-                <Body className={transactionId ? 'flex-1 underline' : 'flex-1'}>{title}</Body>
-                <Body className="text-muted">{formatMoney((slice?.usd ?? 0) * rate, currency)}</Body>
-              </Pressable>
-            )
-          })}
-        </View>
+        <Section title="Earned with">
+          <List>
+            {holding.chores.map(({ id: choreId, slice, title }) => {
+              const transactionId = slice?.transactionId
+              return (
+                <Row
+                  key={choreId}
+                  onPress={
+                    transactionId ? () => void Linking.openURL(`https://solscan.io/tx/${transactionId}`) : undefined
+                  }
+                  role="link"
+                  title={title}
+                  value={formatMoney((slice?.usd ?? 0) * rate, currency)}
+                />
+              )
+            })}
+          </List>
+        </Section>
       ) : null}
       <Attribution />
     </Screen>

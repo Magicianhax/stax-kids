@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { router } from 'expo-router'
 import { cn } from 'heroui-native/utils'
-import type { ComponentProps, PropsWithChildren, ReactNode } from 'react'
+import { Children, type ComponentProps, Fragment, type PropsWithChildren, type ReactNode } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, type TextProps, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -10,35 +10,40 @@ import { useTheme } from '@/features/shell/data-access/use-theme'
 export type IconName = ComponentProps<typeof Ionicons>['name']
 
 type ScreenProps = PropsWithChildren<{
+  /** Replaces the title bar. */
+  header?: ReactNode
   title?: string
-  back?: boolean
   right?: ReactNode
   /** Stays in reach at the bottom while the content scrolls. */
   footer?: ReactNode
 }>
 
-export function Screen({ back, children, footer, right, title }: ScreenProps) {
+export function Screen({ children, footer, header, right, title }: ScreenProps) {
   const insets = useSafeAreaInsets()
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      {title || back || right ? (
-        <View className="min-h-14 flex-row items-center gap-2 px-5">
-          {back ? <IconButton className="-ml-3" icon="arrow-back" label="Back" onPress={() => router.back()} /> : null}
-          <Text accessibilityRole="header" className="flex-1 font-display text-2xl text-foreground" numberOfLines={1}>
+      {header ?? (
+        <View className="h-14 flex-row items-center px-2">
+          <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} />
+          <Text
+            accessibilityRole="header"
+            className="flex-1 text-center font-semibold text-lg text-foreground"
+            numberOfLines={1}
+          >
             {title}
           </Text>
-          {right}
+          {right ?? <View className="size-12" />}
         </View>
-      ) : null}
+      )}
       <ScrollView
-        contentContainerClassName="gap-6 px-5 pt-2"
+        contentContainerClassName="gap-7 px-4 pt-2"
         contentContainerStyle={{ paddingBottom: footer ? 24 : insets.bottom + 24 }}
         keyboardShouldPersistTaps="handled"
       >
         {children}
       </ScrollView>
       {footer ? (
-        <View className="gap-3 px-5 pt-3" style={{ paddingBottom: insets.bottom + 16 }}>
+        <View className="px-4 pt-3" style={{ paddingBottom: insets.bottom + 16 }}>
           {footer}
         </View>
       ) : null}
@@ -46,16 +51,93 @@ export function Screen({ back, children, footer, right, title }: ScreenProps) {
   )
 }
 
-export function Heading({ children, className }: PropsWithChildren<{ className?: string }>) {
+/** A heading with what belongs to it. */
+export function Section({ children, title }: PropsWithChildren<{ title: string }>) {
   return (
-    <Text accessibilityRole="header" className={cn('font-display text-xl text-foreground', className)}>
+    <View className="gap-3">
+      <Text accessibilityRole="header" className="px-1 font-semibold text-lg text-foreground">
+        {title}
+      </Text>
       {children}
-    </Text>
+    </View>
   )
 }
 
 export function Body({ className, ...props }: TextProps) {
   return <Text className={cn('font-normal text-base text-foreground', className)} {...props} />
+}
+
+/** The one large number on a screen. */
+export function Figure({ children, className }: { children: string; className?: string }) {
+  return (
+    <Text
+      adjustsFontSizeToFit
+      className={cn('font-semibold text-5xl tabular-nums tracking-tight text-foreground', className)}
+      numberOfLines={1}
+    >
+      {children}
+    </Text>
+  )
+}
+
+/** Rows on one surface, with a line between them. */
+export function List({ children }: PropsWithChildren) {
+  return (
+    <View className="overflow-hidden rounded-2xl bg-surface">
+      {Children.toArray(children).map((row, i) => (
+        <Fragment key={i}>
+          {i ? <View className="ml-4 h-px bg-border" /> : null}
+          {row}
+        </Fragment>
+      ))}
+    </View>
+  )
+}
+
+type RowProps = {
+  title: string
+  leading?: ReactNode
+  note?: string
+  onPress?: () => void
+  role?: 'button' | 'link'
+  trailing?: ReactNode
+  value?: string
+  valueNote?: ReactNode
+}
+
+export function Row({ leading, note, onPress, role = 'button', title, trailing, value, valueNote }: RowProps) {
+  return (
+    <Pressable
+      accessibilityRole={onPress ? role : undefined}
+      className={cn('min-h-16 flex-row items-center gap-3 px-4 py-3', onPress && 'active:bg-default')}
+      disabled={!onPress}
+      onPress={onPress}
+    >
+      {leading}
+      <View className="flex-1 gap-0.5">
+        <Text className="font-semibold text-base text-foreground" numberOfLines={1}>
+          {title}
+        </Text>
+        {note ? (
+          <Text className="font-normal text-sm text-muted" numberOfLines={2}>
+            {note}
+          </Text>
+        ) : null}
+      </View>
+      {value || valueNote ? (
+        <View className="items-end gap-0.5">
+          {value ? <Text className="font-semibold text-base tabular-nums text-foreground">{value}</Text> : null}
+          {valueNote}
+        </View>
+      ) : null}
+      {trailing}
+    </Pressable>
+  )
+}
+
+export function Chevron() {
+  const { muted } = useTheme()
+  return <Ionicons color={muted} name="chevron-forward" size={18} />
 }
 
 type ButtonProps = {
@@ -76,7 +158,7 @@ export function Button({ children, disabled, icon, loading, onPress, variant = '
       accessibilityRole="button"
       accessibilityState={{ busy: loading, disabled: isDisabled }}
       className={cn(
-        'min-h-14 flex-row items-center justify-center gap-2 rounded-2xl px-5 active:opacity-80',
+        'h-13 flex-row items-center justify-center gap-2 rounded-full px-5 active:opacity-80',
         variant === 'primary' ? 'bg-accent' : 'bg-default',
         isDisabled && !loading && 'opacity-40',
       )}
@@ -84,49 +166,49 @@ export function Button({ children, disabled, icon, loading, onPress, variant = '
       onPress={onPress}
     >
       {loading ? <ActivityIndicator color={color} /> : icon ? <Ionicons color={color} name={icon} size={20} /> : null}
-      <Text className="font-semibold text-lg" style={{ color }}>
+      <Text
+        className={cn('font-semibold text-base', variant === 'quiet' ? 'text-foreground' : 'text-accent-foreground')}
+      >
         {children}
       </Text>
     </Pressable>
   )
 }
 
-export function IconButton(props: { icon: IconName; label: string; onPress: () => void; className?: string }) {
+export function IconButton(props: { icon: IconName; label: string; onPress: () => void }) {
   const { foreground } = useTheme()
   return (
     <Pressable
       accessibilityLabel={props.label}
       accessibilityRole="button"
-      className={cn('size-12 items-center justify-center rounded-full active:bg-default', props.className)}
+      className="size-12 items-center justify-center rounded-full active:bg-default"
       onPress={props.onPress}
     >
-      <Ionicons color={foreground} name={props.icon} size={24} />
+      <Ionicons color={foreground} name={props.icon} size={22} />
     </Pressable>
   )
 }
 
-/** Pick one of a few values. */
-export function Choice<T extends string | number>(props: {
-  options: { label: string; value: T }[]
-  value: T | undefined
-  onChange: (value: T) => void
-}) {
+type PickerProps<T> = { options: { label: string; value: T }[]; value: T | undefined; onChange: (value: T) => void }
+
+/** Pick one of many values. */
+export function Choice<T extends string | number>({ onChange, options, value }: PickerProps<T>) {
   return (
     <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
-      {props.options.map((option) => {
-        const selected = option.value === props.value
+      {options.map((option) => {
+        const selected = option.value === value
         return (
           <Pressable
             accessibilityRole="radio"
             accessibilityState={{ checked: selected }}
             className={cn(
-              'min-h-12 justify-center rounded-full px-4 active:opacity-80',
+              'h-11 justify-center rounded-full px-4 active:opacity-80',
               selected ? 'bg-accent' : 'bg-default',
             )}
             key={option.value}
-            onPress={() => props.onChange(option.value)}
+            onPress={() => onChange(option.value)}
           >
-            <Text className={cn('font-semibold text-base', selected ? 'text-accent-foreground' : 'text-foreground')}>
+            <Text className={cn('font-semibold text-sm', selected ? 'text-accent-foreground' : 'text-foreground')}>
               {option.label}
             </Text>
           </Pressable>
@@ -136,6 +218,26 @@ export function Choice<T extends string | number>(props: {
   )
 }
 
-export function Card({ children, className }: PropsWithChildren<{ className?: string }>) {
-  return <View className={cn('gap-4 rounded-3xl bg-surface p-4', className)}>{children}</View>
+/** Switch between two or three views. */
+export function Segmented<T extends string | number>({ onChange, options, value }: PickerProps<T>) {
+  return (
+    <View accessibilityRole="radiogroup" className="h-12 flex-row rounded-full bg-default p-1">
+      {options.map((option) => {
+        const selected = option.value === value
+        return (
+          <Pressable
+            accessibilityRole="radio"
+            accessibilityState={{ checked: selected }}
+            className={cn('flex-1 items-center justify-center rounded-full', selected && 'bg-surface')}
+            key={option.value}
+            onPress={() => onChange(option.value)}
+          >
+            <Text className={cn('font-semibold text-sm', selected ? 'text-foreground' : 'text-muted')}>
+              {option.label}
+            </Text>
+          </Pressable>
+        )
+      })}
+    </View>
+  )
 }

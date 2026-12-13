@@ -1,6 +1,5 @@
 import '../global.css'
 
-import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold'
 import { HankenGrotesk_500Medium } from '@expo-google-fonts/hanken-grotesk/500Medium'
 import { HankenGrotesk_700Bold } from '@expo-google-fonts/hanken-grotesk/700Bold'
 import { useFonts } from 'expo-font'
@@ -16,7 +15,7 @@ import { useTheme } from '@/features/shell/data-access/use-theme'
 void SplashScreen.preventAutoHideAsync()
 
 export default function Layout() {
-  const [loaded, error] = useFonts({ Fraunces_600SemiBold, HankenGrotesk_500Medium, HankenGrotesk_700Bold })
+  const [loaded, error] = useFonts({ HankenGrotesk_500Medium, HankenGrotesk_700Bold })
   const ready = loaded || error
 
   useEffect(() => {

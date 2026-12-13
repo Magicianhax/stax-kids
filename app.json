@@ -2,7 +2,7 @@
   "expo": {
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0f3d2b",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -16,9 +16,6 @@
       "typedRoutes": true
     },
     "icon": "./assets/images/icon.png",
-    "ios": {
-      "icon": "./assets/expo.icon"
-    },
     "name": "Stax Kids",
     "orientation": "portrait",
     "plugins": [
@@ -37,9 +34,9 @@
             "image": "./assets/images/splash-icon.png",
             "imageWidth": 76
           },
-          "backgroundColor": "#eef1e8",
+          "backgroundColor": "#f3f5f2",
           "dark": {
-            "backgroundColor": "#11150f"
+            "backgroundColor": "#0b110e"
           }
         }
       ],
@@ -59,7 +56,7 @@
       [
         "expo-notifications",
         {
-          "color": "#377a5a"
+          "color": "#1d7a54"
         }
       ]
     ],

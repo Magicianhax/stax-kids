@@ -102,7 +102,7 @@ export const COMPANIES: readonly Company[] = [
   },
   {
     id: 'sp500-xstock',
-    name: '500 companies',
+    name: 'Top 500',
     ticker: 'SPY',
     mint: 'XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W',
     about: 'A little bit of 500 big American companies at once.',

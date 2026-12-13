@@ -30,7 +30,8 @@ Read `README.md` for what the app does.
 - Before adding a company, run `npm --prefix server run check:live`. Roblox was left out because its Coingecko price was
   stale.
 - Say company, not token. Say buy, not swap. No helper text or taglines.
-- Colours and fonts come from `src/global.css`. `use-theme.ts` mirrors it for icons, so change both.
+- Colours and fonts are declared once, in `src/global.css`. Use classes, or `useTheme()` where a value is needed.
+- One large `Figure` per screen. Put rows in `List`, and never a card inside a card.
 
 ## Things that surprise people
 

@@ -1,6 +1,6 @@
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 
 import type { Chore } from '@/features/family/family'
 import { family, useFamily } from '@/features/family/family-store'
@@ -8,7 +8,7 @@ import { formatMoney } from '@/features/market/money'
 import { Logo } from '@/features/market/ui'
 import { useMarket } from '@/features/market/use-market'
 import { schedulePaydayReminder } from '@/features/payday/reminder'
-import { Body, Button, Card, Heading, IconButton, Screen } from '@/features/shell/ui/kit'
+import { Button, IconButton, List, Row, Screen, Section } from '@/features/shell/ui/kit'
 
 export default function ParentScreen() {
   const { children, chores, currency, purchases } = useFamily()
@@ -20,7 +20,6 @@ export default function ParentScreen() {
 
   return (
     <Screen
-      back
       footer={
         approved.length || purchases.length ? (
           <Button onPress={() => router.push('/parent/payday')}>
@@ -35,29 +34,32 @@ export default function ParentScreen() {
         <ReviewCard chore={chore} key={chore.id} name={nameOf(chore)} />
       ))}
 
-      <View className="gap-1">
-        <Heading className="pb-2">Chores</Heading>
-        {todo.map((chore) => (
-          <View className="min-h-14 flex-row items-center gap-3" key={chore.id}>
-            <View className="flex-1">
-              <Body className="font-semibold">{chore.title}</Body>
-              {children.length > 1 ? <Body className="text-sm text-muted">{nameOf(chore)}</Body> : null}
-            </View>
-            <Body>{formatMoney(chore.amount, currency)}</Body>
-            <IconButton
-              className="-mr-3"
-              icon="close"
-              label={`Remove ${chore.title}`}
-              onPress={() => family.removeChore(chore.id)}
-            />
-          </View>
-        ))}
-        <View className="pt-2">
-          <Button icon="add" onPress={() => router.push('/parent/new-chore')} variant="quiet">
-            Add a chore
-          </Button>
-        </View>
-      </View>
+      <Section title="Chores">
+        {todo.length ? (
+          <List>
+            {todo.map((chore) => (
+              <Row
+                key={chore.id}
+                note={children.length > 1 ? nameOf(chore) : undefined}
+                title={chore.title}
+                trailing={
+                  <View className="-mr-3">
+                    <IconButton
+                      icon="close"
+                      label={`Remove ${chore.title}`}
+                      onPress={() => family.removeChore(chore.id)}
+                    />
+                  </View>
+                }
+                value={formatMoney(chore.amount, currency)}
+              />
+            ))}
+          </List>
+        ) : null}
+        <Button icon="add" onPress={() => router.push('/parent/new-chore')} variant="quiet">
+          Add a chore
+        </Button>
+      </Section>
     </Screen>
   )
 }
@@ -66,26 +68,22 @@ function ReviewCard({ chore, name }: { chore: Chore; name: string | undefined })
   const { companies, currency } = useMarket()
   const company = companies.find((item) => item.id === chore.companyId)
   return (
-    <Card>
+    <View className="overflow-hidden rounded-3xl bg-surface">
       {chore.photoUri ? (
         <Image
           accessibilityLabel={`Photo of ${chore.title}`}
           contentFit="cover"
           source={chore.photoUri}
-          style={{ borderRadius: 16, height: 220 }}
+          style={{ height: 232 }}
         />
       ) : null}
-      <View className="flex-row items-center gap-3">
-        <Logo name={company?.name ?? ''} size={44} uri={company?.image} />
-        <View className="flex-1">
-          <Body className="font-semibold text-lg">{chore.title}</Body>
-          <Body className="text-muted">
-            {name} wants {company?.name}
-          </Body>
-        </View>
-        <Text className="font-display text-xl tabular-nums text-foreground">{formatMoney(chore.amount, currency)}</Text>
-      </View>
-      <View className="flex-row gap-3">
+      <Row
+        leading={<Logo company={company} />}
+        note={company ? `${name} wants ${company.name}` : name}
+        title={chore.title}
+        value={formatMoney(chore.amount, currency)}
+      />
+      <View className="flex-row gap-3 px-4 pb-4 pt-1">
         <View className="flex-1">
           <Button onPress={() => family.sendBack(chore.id)} variant="quiet">
             Not yet
@@ -102,6 +100,6 @@ function ReviewCard({ chore, name }: { chore: Chore; name: string | undefined })
           </Button>
         </View>
       </View>
-    </Card>
+    </View>
   )
 }

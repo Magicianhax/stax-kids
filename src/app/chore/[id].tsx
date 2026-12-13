@@ -1,20 +1,23 @@
 import * as Haptics from 'expo-haptics'
 import { Redirect, router, useLocalSearchParams } from 'expo-router'
+import { cn } from 'heroui-native/utils'
 import { useToast } from 'heroui-native/toast'
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 
 import { family, useFamily } from '@/features/family/family-store'
 import { takePhoto } from '@/features/family/photo'
 import { formatMoney } from '@/features/market/money'
 import { Attribution, Logo } from '@/features/market/ui'
 import { useMarket } from '@/features/market/use-market'
-import { Body, Button, Heading, Screen } from '@/features/shell/ui/kit'
+import { useTheme } from '@/features/shell/data-access/use-theme'
+import { Body, Button, Figure, Screen, Section } from '@/features/shell/ui/kit'
 import { formatError } from '@/features/wallet/util/format-error'
 
 /** The child picks a company and shows the finished chore. */
 export default function ChoreScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
+  const { accent } = useTheme()
   const { chores } = useFamily()
   const { companies, currency, error, isFetching, refetch } = useMarket()
   const { toast } = useToast()
@@ -39,50 +42,61 @@ export default function ChoreScreen() {
 
   return (
     <Screen
-      back
       footer={
         <Button disabled={!companyId} icon="camera" onPress={() => void finish()}>
           Show it is done
         </Button>
       }
-      right={
-        <Text className="font-display text-2xl tabular-nums text-accent">{formatMoney(chore.amount, currency)}</Text>
-      }
       title={chore.title}
     >
-      <Heading>{company ? company.about : 'Which company do you want a piece of?'}</Heading>
-
-      {companies.length === 0 && error ? (
-        <Button icon="refresh" loading={isFetching} onPress={() => void refetch()} variant="quiet">
-          Load companies
-        </Button>
-      ) : null}
-
-      <View accessibilityRole="radiogroup" className="flex-row flex-wrap">
-        {companies.map((item) => {
-          const selected = item.id === companyId
-          return (
-            <Pressable
-              accessibilityLabel={item.name}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: selected }}
-              className="w-1/3 items-center gap-2 py-3"
-              key={item.id}
-              onPress={() => {
-                setCompanyId(item.id)
-                void Haptics.selectionAsync()
-              }}
-            >
-              <View className={selected ? 'rounded-full bg-accent p-1' : 'rounded-full p-1'}>
-                <Logo name={item.name} size={68} uri={item.image} />
-              </View>
-              <Body className={selected ? 'text-center font-semibold' : 'text-center'} numberOfLines={1}>
-                {item.name}
-              </Body>
-            </Pressable>
-          )
-        })}
+      <View className="items-center gap-2 px-4">
+        <Figure>{formatMoney(chore.amount, currency)}</Figure>
+        {/* Room for two lines, so picking a company never moves the grid. */}
+        <Body className="min-h-12 text-center text-muted">{company?.about}</Body>
       </View>
+
+      <Section title="Which company do you want a piece of?">
+        {companies.length === 0 ? (
+          error ? (
+            <Button icon="refresh" loading={isFetching} onPress={() => void refetch()} variant="quiet">
+              Load companies
+            </Button>
+          ) : (
+            <ActivityIndicator className="py-10" color={accent} />
+          )
+        ) : (
+          <View accessibilityRole="radiogroup" className="flex-row flex-wrap rounded-2xl bg-surface py-2">
+            {companies.map((item) => {
+              const selected = item.id === companyId
+              return (
+                <Pressable
+                  accessibilityLabel={item.name}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected }}
+                  className="w-1/4 items-center gap-1.5 py-3 active:opacity-70"
+                  key={item.id}
+                  onPress={() => {
+                    setCompanyId(item.id)
+                    void Haptics.selectionAsync()
+                  }}
+                >
+                  <View
+                    className={cn('rounded-full border-2 p-0.5', selected ? 'border-accent' : 'border-transparent')}
+                  >
+                    <Logo company={item} size={52} />
+                  </View>
+                  <Text
+                    className={cn('text-sm', selected ? 'font-semibold text-foreground' : 'font-normal text-muted')}
+                    numberOfLines={1}
+                  >
+                    {item.name}
+                  </Text>
+                </Pressable>
+              )
+            })}
+          </View>
+        )}
+      </Section>
       <Attribution />
     </Screen>
   )

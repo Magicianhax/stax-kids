@@ -1,11 +1,11 @@
 import type { Address } from '@solana/kit'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { useState } from 'react'
-import { Alert, View } from 'react-native'
+import { Alert } from 'react-native'
 
 import { family, useFamily } from '@/features/family/family-store'
 import { NameField } from '@/features/family/ui/fields'
-import { Body, Button, Choice, Heading, Screen } from '@/features/shell/ui/kit'
+import { Body, Button, List, Row, Screen, Section, Segmented } from '@/features/shell/ui/kit'
 import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
 import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
 import { useWalletErrors } from '@/features/wallet/use-wallet-errors'
@@ -36,13 +36,12 @@ export default function SettingsScreen() {
   }
 
   return (
-    <Screen back title="Settings">
-      <View className="gap-3">
-        <Heading>Paydays</Heading>
+    <Screen title="Settings">
+      <Section title="Paydays">
         {purchases.length ? (
           <Body className="text-muted">You can change this when the last payday is finished.</Body>
         ) : (
-          <Choice
+          <Segmented
             onChange={changeMode}
             options={[
               { label: 'Practice', value: 'practice' },
@@ -51,10 +50,9 @@ export default function SettingsScreen() {
             value={practice ? 'practice' : 'real'}
           />
         )}
-      </View>
+      </Section>
 
-      <View className="gap-3">
-        <Heading>Wallet</Heading>
+      <Section title="Wallet">
         {account ? <WalletName address={account.address} /> : null}
         <Button
           onPress={() => void (account ? disconnect() : connect()).catch(showError)}
@@ -62,16 +60,22 @@ export default function SettingsScreen() {
         >
           {account ? 'Disconnect' : 'Connect wallet'}
         </Button>
-      </View>
+      </Section>
 
-      <View className="gap-3">
-        <Heading>Children</Heading>
-        <Body className="text-lg">{children.map((child) => child.name).join(', ')}</Body>
+      <Section title="Children">
+        <List>
+          {children.map((child) => (
+            <Row key={child.id} title={child.name} />
+          ))}
+        </List>
+      </Section>
+
+      <Section title="Add a child">
         <NameField onChange={setName} value={name} />
         <Button disabled={!name.trim()} onPress={addChild} variant="quiet">
           Add child
         </Button>
-      </View>
+      </Section>
     </Screen>
   )
 }
@@ -80,7 +84,7 @@ function WalletName({ address }: { address: Address }) {
   const domain = useGetPrimarySkrDomain(address)
   const seeker = useHasSeekerGenesisToken(address)
   return (
-    <Body className="text-lg">
+    <Body className="px-1">
       {typeof domain.data === 'string' ? domain.data : ellipsify(address)}
       {seeker.data ? ', on Seeker' : ''}
     </Body>

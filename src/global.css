@@ -1,49 +1,78 @@
+/* Hallmark · v2.0.0 · redesign: full · shape: app screen · theme: brand (Stax) · genre: modern-minimal · signature: the balance card, the Stax mark drawn from what a child owns */
 @import 'tailwindcss';
 @import 'uniwind';
 
 @import 'heroui-native/styles';
 @source '../node_modules/heroui-native/lib';
 
-/* Stax brand: sage on warm paper. Values match docs/BRAND.md in the Stax repository. */
+/* The only place colours and fonts are declared. Icons and drawings read these through use-theme.ts. */
 @theme {
-  --font-display: 'Fraunces_600SemiBold';
   --font-normal: 'HankenGrotesk_500Medium';
   --font-medium: 'HankenGrotesk_500Medium';
   --font-semibold: 'HankenGrotesk_700Bold';
 }
 
+@theme inline static {
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-card-muted: var(--card-muted);
+  --color-card-up: var(--card-up);
+  --color-card-down: var(--card-down);
+  --color-layer-1: var(--layer-1);
+  --color-layer-2: var(--layer-2);
+  --color-layer-3: var(--layer-3);
+}
+
 @layer theme {
   :root {
     @variant light {
-      --background: #eef1e8;
-      --foreground: #232a25;
+      --background: #f3f5f2;
+      --foreground: #10201a;
       --surface: #ffffff;
       --overlay: #ffffff;
-      --muted: #545d52;
-      --default: #e2e8da;
-      --accent: #377a5a;
+      --muted: #56655d;
+      --default: #e4eae5;
+      --accent: #1d7a54;
       --accent-foreground: #f7faf5;
-      --danger: #b03f27;
+      --danger: #b3382a;
       --danger-foreground: #f7faf5;
-      --border: #d9dfd1;
+      --border: #e4eae5;
       --field-background: #ffffff;
-      --field-foreground: #232a25;
+      --field-foreground: #10201a;
+
+      --card: #0f3d2b;
+      --card-foreground: #f7faf5;
+      --card-muted: #b4cfc0;
+      --card-up: #9be3bd;
+      --card-down: #ffb9ad;
+      --layer-1: #2f7d5b;
+      --layer-2: #57a07e;
+      --layer-3: #8acba9;
     }
 
     @variant dark {
-      --background: #11150f;
-      --foreground: #eef2f0;
-      --surface: #1b2018;
-      --overlay: #1b2018;
-      --muted: #aeb6b3;
-      --default: #282f26;
-      --accent: #6cc09c;
-      --accent-foreground: #11150f;
-      --danger: #ef8f7e;
-      --danger-foreground: #11150f;
-      --border: #303830;
-      --field-background: #1b2018;
-      --field-foreground: #eef2f0;
+      --background: #0b110e;
+      --foreground: #eef4f0;
+      --surface: #161e1a;
+      --overlay: #161e1a;
+      --muted: #9daba3;
+      --default: #232d28;
+      --accent: #5fcf9b;
+      --accent-foreground: #08130d;
+      --danger: #ff9a8b;
+      --danger-foreground: #08130d;
+      --border: #232d28;
+      --field-background: #161e1a;
+      --field-foreground: #eef4f0;
+
+      --card: #12402e;
+      --card-foreground: #f7faf5;
+      --card-muted: #b4cfc0;
+      --card-up: #9be3bd;
+      --card-down: #ffb9ad;
+      --layer-1: #2f7d5b;
+      --layer-2: #57a07e;
+      --layer-3: #8acba9;
     }
   }
 }

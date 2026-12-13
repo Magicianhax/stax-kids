@@ -1,27 +1,23 @@
-import { useUniwind } from 'uniwind'
+import { useCSSVariable, useUniwind } from 'uniwind'
 
-/** For places that need a colour value instead of a class, such as icons. Mirrors global.css. */
-const COLORS = {
-  dark: {
-    accent: '#6cc09c',
-    onAccent: '#11150f',
-    background: '#11150f',
-    danger: '#ef8f7e',
-    foreground: '#eef2f0',
-    muted: '#aeb6b3',
-  },
-  light: {
-    accent: '#377a5a',
-    onAccent: '#f7faf5',
-    background: '#eef1e8',
-    danger: '#b03f27',
-    foreground: '#232a25',
-    muted: '#545d52',
-  },
-}
+const TOKENS = ['accent', 'accent-foreground', 'background', 'card', 'danger', 'foreground', 'muted'] as const
+const LAYERS = ['--color-layer-1', '--color-layer-2', '--color-layer-3']
 
+/** Colours from global.css, for icons and drawings that need a value instead of a class. */
 export function useTheme() {
   const { theme } = useUniwind()
-  const isDark = theme === 'dark'
-  return { ...COLORS[isDark ? 'dark' : 'light'], isDark }
+  const values = useCSSVariable(TOKENS.map((token) => `--color-${token}`))
+  const layers = useCSSVariable(LAYERS)
+  const [accent, onAccent, background, card, danger, foreground, muted] = values.map(String)
+  return {
+    accent,
+    onAccent,
+    background,
+    card,
+    danger,
+    foreground,
+    isDark: theme === 'dark',
+    layers: layers.map(String),
+    muted,
+  }
 }

@@ -1,17 +1,16 @@
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import * as Haptics from 'expo-haptics'
 import { router } from 'expo-router'
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 
 import { groupPayday, MIN_PURCHASE_USD, type Leg } from '@/features/family/family'
 import { family, useFamily } from '@/features/family/family-store'
-import { PracticeTag } from '@/features/family/home-screen'
 import { formatMoney } from '@/features/market/money'
 import { Attribution, Logo } from '@/features/market/ui'
 import { useMarket } from '@/features/market/use-market'
 import { cancelPaydayReminder } from '@/features/payday/reminder'
 import { usePayday, usePracticePayday, useQuotes } from '@/features/payday/use-payday'
-import { Body, Button, Card, Screen } from '@/features/shell/ui/kit'
+import { Body, Button, Figure, List, Row, Screen } from '@/features/shell/ui/kit'
 import { useWalletErrors } from '@/features/wallet/use-wallet-errors'
 
 export default function PaydayScreen() {
@@ -53,7 +52,6 @@ export default function PaydayScreen() {
 
   return (
     <Screen
-      back
       footer={
         ready.length ? (
           <Button
@@ -67,47 +65,60 @@ export default function PaydayScreen() {
       }
       title="Payday"
     >
-      {practice ? <PracticeTag /> : null}
+      {legs.length || purchases.length ? (
+        <View className="items-center gap-1 py-2">
+          <Figure>{formatMoney(rate === undefined ? total : total * rate, currency)}</Figure>
+          {practice ? <Body className="text-muted">Practice</Body> : null}
+        </View>
+      ) : null}
 
-      {purchases.map((purchase) => {
-        const company = companies.find((item) => item.id === purchase.companyId)
-        return (
-          <Row
-            image={company?.image}
-            key={purchase.signature}
-            name={company?.name ?? purchase.companyId}
-            note="Checking with Solana"
-            value={formatMoney(purchase.usd, 'usd')}
-          />
-        )
-      })}
+      {purchases.length ? (
+        <List>
+          {purchases.map((purchase) => {
+            const company = companies.find((item) => item.id === purchase.companyId)
+            return (
+              <Row
+                key={purchase.signature}
+                leading={<Logo company={company} />}
+                note="Checking with Solana"
+                title={company?.name ?? purchase.companyId}
+                value={formatMoney(purchase.usd, 'usd')}
+              />
+            )
+          })}
+        </List>
+      ) : null}
 
-      {legs.map((leg) => {
-        const company = companies.find((item) => item.id === leg.companyId)
-        return (
-          <Row
-            image={company?.image}
-            key={leg.companyId}
-            name={company?.name ?? leg.companyId}
-            note={noteFor(leg, chores)}
-            value={formatMoney(rate === undefined ? leg.usd : leg.usd * rate, currency)}
-          />
-        )
-      })}
+      {legs.length ? (
+        <List>
+          {legs.map((leg) => {
+            const company = companies.find((item) => item.id === leg.companyId)
+            return (
+              <Row
+                key={leg.companyId}
+                leading={<Logo company={company} />}
+                note={noteFor(leg, chores)}
+                title={company?.name ?? leg.companyId}
+                value={formatMoney(rate === undefined ? leg.usd : leg.usd * rate, currency)}
+              />
+            )
+          })}
+        </List>
+      ) : null}
 
-      {legs.length === 0 && purchases.length === 0 ? <Body className="text-lg">No chores to pay.</Body> : null}
+      {legs.length === 0 && purchases.length === 0 ? <Body className="px-1">No chores to pay.</Body> : null}
 
       {needsQuotes && quotes.error ? (
-        <Card>
+        <View className="gap-4 rounded-2xl bg-surface p-4">
           <Body className="text-danger">{quotes.error.message}</Body>
           <Button icon="refresh" loading={quotes.isFetching} onPress={() => void quotes.refetch()} variant="quiet">
             Check again
           </Button>
-        </Card>
+        </View>
       ) : null}
 
       {needsQuotes && quotes.data ? (
-        <View className="gap-2">
+        <View className="gap-2 px-1">
           <Line label="Worth when it arrives" value={sum(quotes.data, (quote) => quote.valueUsd)} />
           {sum(quotes.data, (quote) => quote.feeUsd) > 0 ? (
             <Line label="Network fee" value={sum(quotes.data, (quote) => quote.feeUsd)} />
@@ -132,20 +143,7 @@ function Line({ label, value }: { label: string; value: number }) {
   return (
     <View className="flex-row justify-between gap-3">
       <Body className="text-muted">{label}</Body>
-      <Body className="font-semibold">{formatMoney(value, 'usd')}</Body>
-    </View>
-  )
-}
-
-function Row(props: { image: string | undefined; name: string; note: string; value: string }) {
-  return (
-    <View className="flex-row items-center gap-4">
-      <Logo name={props.name} size={52} uri={props.image} />
-      <View className="flex-1">
-        <Body className="font-semibold text-lg">{props.name}</Body>
-        <Body className="text-sm text-muted">{props.note}</Body>
-      </View>
-      <Text className="font-display text-xl tabular-nums text-foreground">{props.value}</Text>
+      <Body className="font-semibold tabular-nums">{formatMoney(value, 'usd')}</Body>
     </View>
   )
 }
