@@ -30,7 +30,7 @@ All calls are in [`server/src/coingecko.ts`](server/src/coingecko.ts).
 | `/simple/price`            | Turns chores priced in rupees, naira or pesos into dollars                                                                                      |
 | `/coins/markets` again     | Guards real purchases: a buy is refused if it returns over 3% less than Coingecko says it is worth, or if Coingecko's price is over an hour old |
 
-The API key stays on the server. The app only knows the server's address.
+A free Demo key is enough: prices are reused for two minutes, and charts and currency rates for an hour. The API key stays on the server. The app only knows the server's address.
 
 ### Share counts
 

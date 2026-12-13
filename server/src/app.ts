@@ -112,8 +112,8 @@ function status(url: URL) {
 type Route = { run: (url: URL, request: Request) => Promise<unknown>; cache?: string }
 
 const routes: Record<string, Route> = {
-  'GET /v1/companies': { run: companies, cache: 'public, s-maxage=30, stale-while-revalidate=60' },
-  'GET /v1/chart': { run: chart, cache: 'public, s-maxage=600, stale-while-revalidate=3600' },
+  'GET /v1/companies': { run: companies, cache: 'public, s-maxage=120, stale-while-revalidate=60' },
+  'GET /v1/chart': { run: chart, cache: 'public, s-maxage=3600, stale-while-revalidate=3600' },
   'GET /v1/status': { run: status },
   'POST /v1/quote': { run: async (_, request) => quote(await request.json()) },
   'POST /v1/execute': { run: async (_, request) => runExecute(await request.json()) },

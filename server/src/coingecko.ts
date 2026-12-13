@@ -8,7 +8,7 @@ export type Market = { priceUsd: number; change24h: number | null; image: string
 
 function request<T>(path: string, params: Record<string, string>): Promise<T> {
   const key = process.env.COINGECKO_API_KEY
-  const isPro = Boolean(key) && process.env.COINGECKO_PLAN !== 'demo'
+  const isPro = Boolean(key) && process.env.COINGECKO_PLAN === 'pro'
   const base = isPro ? 'https://pro-api.coingecko.com/api/v3' : 'https://api.coingecko.com/api/v3'
   const headers: Record<string, string> = key ? { [isPro ? 'x-cg-pro-api-key' : 'x-cg-demo-api-key']: key } : {}
   return fetchJson<T>('CoinGecko', `${base}${path}?${new URLSearchParams(params)}`, { headers })
@@ -22,7 +22,8 @@ type MarketRow = {
   last_updated: string
 }
 
-const marketCache = createCache<Map<string, Market>>(30_000)
+// A Demo key allows 10,000 calls a month. Two minutes keeps a server that is busy all day under 800 a day.
+const marketCache = createCache<Map<string, Market>>(2 * 60_000)
 
 export function getMarkets(): Promise<Map<string, Market>> {
   return marketCache('all', async () => {
@@ -45,7 +46,7 @@ export function getMarkets(): Promise<Map<string, Market>> {
   })
 }
 
-const chartCache = createCache<[number, number][]>(10 * 60_000)
+const chartCache = createCache<[number, number][]>(60 * 60_000)
 
 export function getChart(id: string, days: number): Promise<[number, number][]> {
   return chartCache(`${id}:${days}`, async () => {
@@ -63,7 +64,7 @@ export function thin<T>(points: T[], max: number): T[] {
   return Array.from({ length: max }, (_, i) => points[Math.round((i * (points.length - 1)) / (max - 1))]!)
 }
 
-const rateCache = createCache<number>(5 * 60_000)
+const rateCache = createCache<number>(60 * 60_000)
 
 /** How much of `currency` one US dollar buys, from the USDC price CoinGecko reports in both. */
 export function getUsdRate(currency: string): Promise<number> {
