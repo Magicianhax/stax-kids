@@ -1,6 +1,6 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { ActivityIndicator, Pressable, Text, View } from 'react-native'
+import { ActivityIndicator, Text, View } from 'react-native'
 
 import { formatMoney } from '@/features/market/money'
 import { Attribution, Logo } from '@/features/market/ui'
@@ -8,6 +8,7 @@ import { useMarket } from '@/features/market/use-market'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { Icon, IconTile } from '@/features/shell/ui/icon'
 import { Body, Button, Choice, Figure, IconButton, List, Row, Screen, Section } from '@/features/shell/ui/kit'
+import { Press } from '@/features/shell/ui/press'
 import { choreIcon } from './chore-icon'
 import { type Child, type Chore, getHoldings } from './family'
 import { family, useFamily } from './family-store'
@@ -43,14 +44,15 @@ export function HomeScreen({ child }: { child: Child }) {
     <Screen
       header={
         <View className="h-16 w-full max-w-[560px] flex-row items-center justify-between gap-3 self-center px-4">
-          <Pressable
+          <Press
             accessibilityLabel={`${child.name}, profile`}
             accessibilityRole="button"
-            className="min-h-12 shrink flex-row items-center gap-3 active:opacity-70"
+            className="h-12 flex-row items-center gap-2.5 rounded-full bg-default pl-1 pr-4"
             onPress={() => router.push('/profile')}
+            style={{ flexShrink: 1 }}
           >
-            <Avatar child={child} size={44} />
-            <Text className="shrink font-semibold text-xl text-foreground" numberOfLines={1}>
+            <Avatar child={child} size={40} />
+            <Text className="shrink font-semibold text-lg text-foreground" numberOfLines={1}>
               {child.name}
             </Text>
             {streak > 1 ? (
@@ -63,7 +65,7 @@ export function HomeScreen({ child }: { child: Child }) {
                 <Text className="font-semibold text-sm tabular-nums text-look-foreground">{streak}</Text>
               </View>
             ) : null}
-          </Pressable>
+          </Press>
           <IconButton filled icon="account-supervisor" label="Parents" onPress={() => router.push('/parent')} />
         </View>
       }
