@@ -93,23 +93,37 @@ export async function getOutcome(transactionId: string, wallet: string, mint: st
   return readOutcome(await getTransaction(transactionId), wallet, mint)
 }
 
-const RECENT_MS = 15 * 60_000
+/** A purchase lands within minutes. The rest allows for a phone with the wrong time. */
+const WINDOW_MS = 60 * 60_000
+const HISTORY_LIMIT = 1_000
 
 /**
  * Find a purchase by the family wallet's own signature. When Jupiter pays the fee it signs first, so
- * that signature is not the transaction id and the wallet's recent transactions have to be searched.
+ * that signature is not the transaction id and the wallet's transactions from that time are searched.
+ *
+ * "pending" lets the app pay again later, so anything that could hide a purchase is an error instead.
  */
-export async function findOutcome(signature: string, wallet: string, mint: string): Promise<TransactionOutcome> {
+export async function findOutcome(
+  signature: string,
+  wallet: string,
+  mint: string,
+  startedAt: number,
+): Promise<TransactionOutcome> {
   const direct = await getTransaction(signature)
   if (direct) return readOutcome(direct, wallet, mint)
-  const recent = await rpc<{ signature: string; blockTime: number | null }[]>('getSignaturesForAddress', [
+  const history = await rpc<{ signature: string; blockTime: number | null }[]>('getSignaturesForAddress', [
     wallet,
-    { commitment: 'confirmed', limit: 20 },
+    { commitment: 'confirmed', limit: HISTORY_LIMIT },
   ])
-  for (const item of recent) {
-    if (item.blockTime && Date.now() - item.blockTime * 1000 > RECENT_MS) continue
+  const oldest = history[history.length - 1]?.blockTime
+  if (history.length === HISTORY_LIMIT && (!oldest || oldest * 1000 > startedAt - WINDOW_MS)) {
+    throw new Error('The wallet has too many transactions to search')
+  }
+  for (const item of history) {
+    if (item.blockTime && Math.abs(item.blockTime * 1000 - startedAt) > WINDOW_MS) continue
     const transaction = await getTransaction(item.signature)
-    if (transaction?.transaction.signatures.includes(signature)) return readOutcome(transaction, wallet, mint)
+    if (!transaction) throw new Error(`Solana listed ${item.signature} but did not return it`)
+    if (transaction.transaction.signatures.includes(signature)) return readOutcome(transaction, wallet, mint)
   }
   return { status: 'pending' }
 }

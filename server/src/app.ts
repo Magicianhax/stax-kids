@@ -25,7 +25,7 @@ const executeBody = z.object({
   requestId: z.string().min(1).max(100),
   signedTransaction: z.string().min(1).max(4_000),
 })
-const statusQuery = z.object({ companyId, wallet: address, signature })
+const statusQuery = z.object({ companyId, wallet: address, signature, startedAt: z.coerce.number().int().positive() })
 
 async function companies(url: URL) {
   const { currency } = companiesQuery.parse(Object.fromEntries(url.searchParams))
@@ -106,7 +106,7 @@ async function runExecute(body: unknown) {
 
 function status(url: URL) {
   const input = statusQuery.parse(Object.fromEntries(url.searchParams))
-  return findOutcome(input.signature, input.wallet, findCompany(input.companyId)!.mint)
+  return findOutcome(input.signature, input.wallet, findCompany(input.companyId)!.mint, input.startedAt)
 }
 
 type Route = { run: (url: URL, request: Request) => Promise<unknown>; cache?: string | ((url: URL) => string) }

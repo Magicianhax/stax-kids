@@ -61,6 +61,6 @@ export const api = {
   quote: (input: { companyId: string; usd: number; wallet: string }) => request<Quote>('/v1/quote', input),
   execute: (input: { companyId: string; wallet: string; requestId: string; signedTransaction: string }) =>
     request<Outcome>('/v1/execute', input),
-  status: (input: { companyId: string; wallet: string; signature: string }) =>
-    request<Outcome>(`/v1/status?${query(input)}`),
+  status: ({ startedAt, ...input }: { companyId: string; wallet: string; signature: string; startedAt: number }) =>
+    request<Outcome>(`/v1/status?${query({ ...input, startedAt: String(startedAt) })}`),
 }

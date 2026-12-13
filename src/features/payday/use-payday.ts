@@ -76,7 +76,7 @@ export function useSettlePurchases() {
     queryFn: async () => {
       for (const { companyId, signature, startedAt, wallet } of family.get().purchases) {
         const askedAt = Date.now()
-        const result = await api.status({ companyId, signature, wallet })
+        const result = await api.status({ companyId, signature, startedAt, wallet })
         if (result.status === 'done') family.settle(signature, result)
         else if (result.status === 'failed' || askedAt - startedAt > EXPIRED_AFTER_MS) family.release(signature)
       }

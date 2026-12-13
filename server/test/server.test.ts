@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { handle } from '../src/app.js'
 import { COMPANIES } from '../src/catalog.js'
 import { chartMaxAge, thin } from '../src/coingecko.js'
 import { usdToUsdcRaw } from '../src/jupiter.js'
 import { checkPrice } from '../src/price-check.js'
-import { currentMultiplier, readOutcome, toShares } from '../src/solana.js'
+import { currentMultiplier, findOutcome, readOutcome, toShares } from '../src/solana.js'
 
 const netflixSplit = { multiplier: '1', newMultiplier: '10', newMultiplierEffectiveTimestamp: 1_763_337_300 }
 
@@ -121,4 +121,47 @@ it('converts dollars to USDC units exactly', () => {
 
 it('lists each company once', () => {
   expect(new Set(COMPANIES.map((company) => company.mint)).size).toBe(COMPANIES.length)
+})
+
+describe('finding a purchase again', () => {
+  const startedAt = 1_797_000_000_000
+  const bought = {
+    meta: {
+      err: null,
+      postTokenBalances: [{ mint: 'nflx', owner: 'me', uiTokenAmount: { amount: '500' } }],
+      preTokenBalances: [],
+    },
+    transaction: { signatures: ['jupiter', 'mine'] },
+  }
+  const find = () => findOutcome('mine', 'me', 'nflx', startedAt)
+
+  /** Jupiter paid the fee, so the purchase is listed under Jupiter's signature and not the wallet's. */
+  function solana(history: { signature: string; blockTime: number | null }[], transactions: Record<string, unknown>) {
+    vi.stubGlobal('fetch', async (_: string, init: { body: string }) => {
+      const { method, params } = JSON.parse(init.body)
+      return Response.json({ result: method === 'getTransaction' ? (transactions[params[0]] ?? null) : history })
+    })
+  }
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('finds one the app never heard back about, however long ago it was', async () => {
+    const later = { blockTime: startedAt / 1000 + 86_400, signature: 'unrelated' }
+    solana([later, { blockTime: startedAt / 1000 + 20, signature: 'jupiter' }], { jupiter: bought })
+    expect(await find()).toEqual({ rawAmount: '500', status: 'done', transactionId: 'jupiter' })
+  })
+
+  it('is pending only when the whole time was searched', async () => {
+    solana([], {})
+    expect(await find()).toEqual({ status: 'pending' })
+  })
+
+  it('never calls a purchase missing when it could not look properly', async () => {
+    solana([{ blockTime: startedAt / 1000 + 20, signature: 'jupiter' }], {})
+    await expect(find()).rejects.toThrow('did not return it')
+    solana(
+      Array.from({ length: 1_000 }, (_, i) => ({ blockTime: startedAt / 1000 + 90_000, signature: `busy-${i}` })),
+      {},
+    )
+    await expect(find()).rejects.toThrow('too many')
+  })
 })
