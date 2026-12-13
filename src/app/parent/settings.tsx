@@ -4,6 +4,7 @@ import { Alert } from 'react-native'
 
 import { family, useFamily } from '@/features/family/family-store'
 import { NameField } from '@/features/family/ui/fields'
+import { setAppearance, useAppearance } from '@/features/shell/data-access/appearance'
 import { Body, Button, List, Row, Screen, Section, Segmented } from '@/features/shell/ui/kit'
 import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
 import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
@@ -15,6 +16,7 @@ import { ellipsify } from '@/features/wallet/util/ellipsify'
 export default function SettingsScreen() {
   const { children, practice, purchases } = useFamily()
   const { address, disconnect } = useWallet()
+  const appearance = useAppearance()
   const showError = useWalletErrors()
   const [name, setName] = useState('')
 
@@ -79,6 +81,17 @@ export default function SettingsScreen() {
         <Button disabled={!name.trim()} onPress={addChild} variant="quiet">
           Add child
         </Button>
+      </Section>
+
+      <Section title="Appearance">
+        <Segmented
+          onChange={setAppearance}
+          options={[
+            { label: 'Light', value: 'light' },
+            { label: 'Dark', value: 'dark' },
+          ]}
+          value={appearance}
+        />
       </Section>
     </Screen>
   )

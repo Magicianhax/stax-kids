@@ -11,9 +11,12 @@ import { useEffect } from 'react'
 
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useSettlePurchases } from '@/features/payday/use-payday'
+import { restoreAppearance } from '@/features/shell/data-access/appearance'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 
 void SplashScreen.preventAutoHideAsync()
+// Before the first screen is drawn, so it never appears in the wrong colours.
+restoreAppearance()
 
 export default function Layout() {
   const [loaded, error] = useFonts({ Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold })
