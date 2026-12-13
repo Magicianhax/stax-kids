@@ -76,5 +76,4 @@ npm run android
 ## What existed before
 
 [Stax](https://www.stax.best) is our earlier web app for buying tokenized stocks, on other chains. Stax Kids is a new app,
-started on 13 December 2026 from the official `expo-kit-wallet` template. It shares Stax's name, its wave mark, its
-green and its interface font, and none of its code.
+started on 13 December 2026 from the official `expo-kit-wallet` template. It shares Stax's name and none of its code.

@@ -1,13 +1,12 @@
 import { getLocales } from 'expo-localization'
-import { useState } from 'react'
 import { router } from 'expo-router'
+import { useState } from 'react'
 import { Text, View } from 'react-native'
 
 import { CURRENCIES } from '@/features/market/money'
 import { Button, Dropdown, Screen, Section } from '@/features/shell/ui/kit'
 import { family } from './family-store'
 import { NameField } from './ui/fields'
-import { StackMark } from './ui/stack-mark'
 
 function localCurrency(): string {
   const code = getLocales()[0]?.currencyCode?.toLowerCase()
@@ -46,14 +45,19 @@ export function SetupScreen() {
   )
 }
 
-/** The balance card before there is a balance: the name, over the three layers of the Stax mark. */
+/** The name on the first block, with two more to come. */
 function Masthead() {
   return (
-    <View className="overflow-hidden rounded-3xl bg-card">
-      <Text accessibilityRole="header" className="p-5 pb-8 font-semibold text-4xl tracking-tight text-card-foreground">
-        Stax Kids
-      </Text>
-      <StackMark height={104} values={[1, 1, 1]} />
+    <View className="gap-1.5">
+      <View className="h-40 justify-end rounded-[28px] bg-block-1 p-5">
+        <Text accessibilityRole="header" className="font-bold text-5xl tracking-tighter text-block-foreground">
+          Stax Kids
+        </Text>
+      </View>
+      <View className="h-24 flex-row gap-1.5">
+        <View className="flex-[2] rounded-[28px] bg-block-2" />
+        <View className="flex-1 rounded-[28px] bg-block-3" />
+      </View>
     </View>
   )
 }

@@ -1,4 +1,4 @@
-/* Hallmark · v2.0.0 · redesign: full · shape: app screen · theme: brand (Stax) · genre: modern-minimal · signature: the balance card, the Stax mark drawn from what a child owns */
+/* Hallmark · v2.0.0 · redesign: full · shape: app screen · theme: custom (Blocks, chosen by the owner) · genre: playful · signature: one block per company, as large as what the child owns */
 @import 'tailwindcss';
 @import 'uniwind';
 
@@ -7,72 +7,56 @@
 
 /* The only place colours and fonts are declared. Icons and drawings read these through use-theme.ts. */
 @theme {
-  --font-normal: 'HankenGrotesk_500Medium';
-  --font-medium: 'HankenGrotesk_500Medium';
-  --font-semibold: 'HankenGrotesk_700Bold';
+  --font-normal: 'Lexend_500Medium';
+  --font-medium: 'Lexend_500Medium';
+  --font-semibold: 'Lexend_700Bold';
+  --font-bold: 'Lexend_800ExtraBold';
 }
 
-@theme inline static {
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-card-muted: var(--card-muted);
-  --color-card-up: var(--card-up);
-  --color-card-down: var(--card-down);
-  --color-layer-1: var(--layer-1);
-  --color-layer-2: var(--layer-2);
-  --color-layer-3: var(--layer-3);
+/* Static, because code picks these by number. Without it the ones no class mentions are left out. */
+@theme static {
+  /* Flat company colours. Dark text reads on every one of them, in light and dark mode. */
+  --color-block-1: #ff8f6b;
+  --color-block-2: #86c5ff;
+  --color-block-3: #8fdcb4;
+  --color-block-4: #ffa8c9;
+  --color-block-5: #c3b5fd;
+  --color-block-6: #cbe26a;
+  --color-block-foreground: #131b2b;
 }
 
 @layer theme {
   :root {
     @variant light {
-      --background: #f3f5f2;
-      --foreground: #10201a;
-      --surface: #ffffff;
-      --overlay: #ffffff;
-      --muted: #56655d;
-      --default: #e4eae5;
-      --accent: #1d7a54;
-      --accent-foreground: #f7faf5;
+      --background: #fbfbf8;
+      --foreground: #131b2b;
+      --surface: #f0f1ea;
+      --overlay: #f0f1ea;
+      --muted: #4b5261;
+      --default: #e5e7de;
+      --accent: #131b2b;
+      --accent-foreground: #fbfbf8;
       --danger: #b3382a;
-      --danger-foreground: #f7faf5;
-      --border: #e4eae5;
-      --field-background: #ffffff;
-      --field-foreground: #10201a;
-
-      --card: #0f3d2b;
-      --card-foreground: #f7faf5;
-      --card-muted: #b4cfc0;
-      --card-up: #9be3bd;
-      --card-down: #ffb9ad;
-      --layer-1: #2f7d5b;
-      --layer-2: #57a07e;
-      --layer-3: #8acba9;
+      --danger-foreground: #fbfbf8;
+      --border: #dfe1d8;
+      --field-background: #f0f1ea;
+      --field-foreground: #131b2b;
     }
 
     @variant dark {
-      --background: #0b110e;
-      --foreground: #eef4f0;
-      --surface: #161e1a;
-      --overlay: #161e1a;
-      --muted: #9daba3;
-      --default: #232d28;
-      --accent: #5fcf9b;
-      --accent-foreground: #08130d;
+      --background: #0e1420;
+      --foreground: #fbfbf8;
+      --surface: #1b2434;
+      --overlay: #1b2434;
+      --muted: #aab2c2;
+      --default: #263044;
+      --accent: #fbfbf8;
+      --accent-foreground: #131b2b;
       --danger: #ff9a8b;
-      --danger-foreground: #08130d;
-      --border: #232d28;
-      --field-background: #161e1a;
-      --field-foreground: #eef4f0;
-
-      --card: #12402e;
-      --card-foreground: #f7faf5;
-      --card-muted: #b4cfc0;
-      --card-up: #9be3bd;
-      --card-down: #ffb9ad;
-      --layer-1: #2f7d5b;
-      --layer-2: #57a07e;
-      --layer-3: #8acba9;
+      --danger-foreground: #131b2b;
+      --border: #2a3549;
+      --field-background: #1b2434;
+      --field-foreground: #fbfbf8;
     }
   }
 }

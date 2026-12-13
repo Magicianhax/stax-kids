@@ -51,6 +51,12 @@ const SYMBOLS: Record<string, string> = {
   try: '₺',
 }
 
+/** How far something moved, with its sign. */
+export function formatPercent(value: number): string {
+  const text = `${Math.abs(value).toFixed(1)}%`
+  return text === '0.0%' ? text : `${value > 0 ? '+' : '-'}${text}`
+}
+
 /** Three round amounts near $1, $2 and $5 in the family's currency. */
 export function suggestAmounts(rate: number): number[] {
   return [1, 2, 5].map((usd) => roundUpNicely(usd * rate))

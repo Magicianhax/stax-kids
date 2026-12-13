@@ -1,7 +1,8 @@
 import '../global.css'
 
-import { HankenGrotesk_500Medium } from '@expo-google-fonts/hanken-grotesk/500Medium'
-import { HankenGrotesk_700Bold } from '@expo-google-fonts/hanken-grotesk/700Bold'
+import { Lexend_500Medium } from '@expo-google-fonts/lexend/500Medium'
+import { Lexend_700Bold } from '@expo-google-fonts/lexend/700Bold'
+import { Lexend_800ExtraBold } from '@expo-google-fonts/lexend/800ExtraBold'
 import { useFonts } from 'expo-font'
 import * as Notifications from 'expo-notifications'
 import { router, Stack } from 'expo-router'
@@ -15,7 +16,7 @@ import { useTheme } from '@/features/shell/data-access/use-theme'
 void SplashScreen.preventAutoHideAsync()
 
 export default function Layout() {
-  const [loaded, error] = useFonts({ HankenGrotesk_500Medium, HankenGrotesk_700Bold })
+  const [loaded, error] = useFonts({ Lexend_500Medium, Lexend_700Bold, Lexend_800ExtraBold })
   const ready = loaded || error
 
   useEffect(() => {

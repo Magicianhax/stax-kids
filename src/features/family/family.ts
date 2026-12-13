@@ -194,6 +194,15 @@ export function sliceValueUsd(slice: Slice, price: Price): number {
   return (Number(slice.rawAmount) / TOKEN_UNITS) * price.multiplier * price.priceUsd
 }
 
+/** Companies in the order a child first earned them. It only ever grows, so colours never change. */
+export function getCompanyOrder(family: Family, childId: string): string[] {
+  const earned = family.chores
+    .filter((chore) => chore.childId === childId && chore.companyId && chore.slice?.practice === family.practice)
+    .reverse()
+    .sort((a, b) => (a.slice?.paidAt ?? 0) - (b.slice?.paidAt ?? 0))
+  return [...new Set(earned.flatMap((chore) => chore.companyId ?? []))]
+}
+
 export type Holding = { companyId: string; chores: Chore[]; paidUsd: number; valueUsd: number }
 
 /** What one child owns in the current mode. Practice and real slices are never added together. */

@@ -1,21 +1,21 @@
 export type Prices = [time: number, price: number][]
 
-/** SVG paths for a price line and the area under it, and where each price sits on it. */
+/** The SVG path of a price line, and where each price sits on it. */
 export function chartShape(prices: Prices, width: number, height: number) {
   if (prices.length < 2) return undefined
-  // Leaves room for the marker at the highest and lowest price.
-  const pad = 8
+  // Leaves room for the marker at the very first, last, highest and lowest price.
+  const pad = 14
   const times = prices.map(([time]) => time)
   const values = prices.map(([, value]) => value)
   const [start, end] = [times[0], times[times.length - 1]]
   const [low, high] = [Math.min(...values), Math.max(...values)]
   const points = prices.map(([time, value]) => ({
-    x: ((time - start) / (end - start || 1)) * width,
+    x: pad + ((time - start) / (end - start || 1)) * (width - pad * 2),
     // A price that never moved is drawn through the middle.
     y: high === low ? height / 2 : pad + (1 - (value - low) / (high - low)) * (height - pad * 2),
   }))
   const line = points.map(({ x, y }, i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('')
-  return { area: `${line}L${width} ${height}L0 ${height}Z`, line, points }
+  return { line, points }
 }
 
 /** The price closest to a finger. Past either edge, the first or last one. */

@@ -42,7 +42,7 @@ export function AmountField(props: {
       <TextInput
         accessibilityLabel={`${props.label}, ${props.currency.toUpperCase()}`}
         autoFocus
-        className="w-full text-center font-semibold text-6xl tabular-nums tracking-tight text-foreground"
+        className="w-full text-center font-bold text-6xl tabular-nums tracking-tighter text-foreground"
         cursorColor={accent}
         keyboardType="decimal-pad"
         maxLength={9}

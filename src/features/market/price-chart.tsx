@@ -2,20 +2,23 @@ import * as Haptics from 'expo-haptics'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg'
+import Svg, { Circle, Path } from 'react-native-svg'
 
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { chartShape, describeMove, nearestPoint, type Prices } from './chart-path'
 import { formatMoney } from './money'
 
-const HEIGHT = 180
+const HEIGHT = 220
 const STEP = 5
 
 type PriceChartProps = { currency: string; days: number; name: string; prices: Prices; rate: number }
 
-/** Slide a finger along the line to read the price on any day. Let go to see the whole move again. */
+/**
+ * Slide a finger along the line to read the price on any day. Let go to see the whole move again.
+ * Drawn to sit on a company's block.
+ */
 export function PriceChart({ currency, days, name, prices, rate }: PriceChartProps) {
-  const { accent, background, muted } = useTheme()
+  const { onBlock } = useTheme()
   const [width, setWidth] = useState(0)
   const [selected, setSelected] = useState<number>()
   const shape = width ? chartShape(prices, width, HEIGHT) : undefined
@@ -41,18 +44,18 @@ export function PriceChart({ currency, days, name, prices, rate }: PriceChartPro
   const reading = price ? `${formatMoney(price[1] * rate, currency)}, ${formatTime(price[0], days)}` : undefined
 
   return (
-    <View className="gap-3">
+    <View className="gap-2">
       {/* Above the line, where a finger never covers it. One height, so nothing moves. */}
-      <View className="h-6 flex-row items-center justify-between px-1">
+      <View className="h-7 flex-row items-center justify-between">
         {price ? (
           <>
-            <Text className="font-semibold text-base tabular-nums text-foreground">
+            <Text className="font-bold text-lg tabular-nums text-block-foreground">
               {formatMoney(price[1] * rate, currency)}
             </Text>
-            <Text className="font-normal text-sm tabular-nums text-muted">{formatTime(price[0], days)}</Text>
+            <Text className="font-normal text-sm tabular-nums text-block-foreground">{formatTime(price[0], days)}</Text>
           </>
         ) : (
-          <Text className="font-normal text-sm text-muted">{describeMove(prices)}</Text>
+          <Text className="font-normal text-sm text-block-foreground">{describeMove(prices)}</Text>
         )}
       </View>
       <GestureDetector gesture={slide}>
@@ -71,19 +74,16 @@ export function PriceChart({ currency, days, name, prices, rate }: PriceChartPro
         >
           {shape ? (
             <Svg height={HEIGHT} width={width}>
-              <Defs>
-                <LinearGradient id="fade" x1="0" x2="0" y1="0" y2="1">
-                  <Stop offset="0" stopColor={accent} stopOpacity={0.16} />
-                  <Stop offset="1" stopColor={accent} stopOpacity={0} />
-                </LinearGradient>
-              </Defs>
-              <Path d={shape.area} fill="url(#fade)" />
-              <Path d={shape.line} fill="none" stroke={accent} strokeLinejoin="round" strokeWidth={2} />
+              <Path
+                d={shape.line}
+                fill="none"
+                stroke={onBlock}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={5}
+              />
               {point ? (
-                <>
-                  <Line stroke={muted} strokeWidth={1} x1={point.x} x2={point.x} y1={0} y2={HEIGHT} />
-                  <Circle cx={point.x} cy={point.y} fill={accent} r={6} stroke={background} strokeWidth={3} />
-                </>
+                <Circle cx={point.x} cy={point.y} fill="#fbfbf8" r={10} stroke={onBlock} strokeWidth={5} />
               ) : null}
             </Svg>
           ) : null}

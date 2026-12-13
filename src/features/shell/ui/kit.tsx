@@ -38,14 +38,14 @@ export function Screen({ children, footer, header, right, title, titleIcon }: Sc
         </View>
       )}
       <ScrollView
-        contentContainerClassName="gap-7 px-4 pt-2"
+        contentContainerClassName="w-full max-w-[560px] gap-7 self-center px-4 pt-2"
         contentContainerStyle={{ paddingBottom: footer ? 24 : insets.bottom + 24 }}
         keyboardShouldPersistTaps="handled"
       >
         {children}
       </ScrollView>
       {footer ? (
-        <View className="px-4 pt-3" style={{ paddingBottom: insets.bottom + 16 }}>
+        <View className="w-full max-w-[560px] self-center px-4 pt-3" style={{ paddingBottom: insets.bottom + 16 }}>
           {footer}
         </View>
       ) : null}
@@ -57,7 +57,7 @@ export function Screen({ children, footer, header, right, title, titleIcon }: Sc
 export function Section({ children, title }: PropsWithChildren<{ title: string }>) {
   return (
     <View className="gap-3">
-      <Text accessibilityRole="header" className="px-1 font-semibold text-lg text-foreground">
+      <Text accessibilityRole="header" className="px-1 font-semibold text-xl text-foreground">
         {title}
       </Text>
       {children}
@@ -74,7 +74,7 @@ export function Figure({ children, className }: { children: string; className?: 
   return (
     <Text
       adjustsFontSizeToFit
-      className={cn('font-semibold text-5xl tabular-nums tracking-tight text-foreground', className)}
+      className={cn('font-bold text-6xl tabular-nums tracking-tighter text-foreground', className)}
       numberOfLines={1}
     >
       {children}
@@ -85,7 +85,7 @@ export function Figure({ children, className }: { children: string; className?: 
 /** Rows on one surface, with a line between them. */
 export function List({ children }: PropsWithChildren) {
   return (
-    <View className="overflow-hidden rounded-2xl bg-surface">
+    <View className="overflow-hidden rounded-3xl bg-surface">
       {Children.toArray(children).map((row, i) => (
         <Fragment key={i}>
           {i ? <View className="ml-4 h-px bg-border" /> : null}
@@ -137,11 +137,6 @@ export function Row({ leading, note, onPress, role = 'button', title, trailing, 
   )
 }
 
-export function Chevron() {
-  const { muted } = useTheme()
-  return <Ionicons color={muted} name="chevron-forward" size={18} />
-}
-
 type ButtonProps = {
   children: string
   onPress: () => void
@@ -160,7 +155,7 @@ export function Button({ children, disabled, icon, loading, onPress, variant = '
       accessibilityRole="button"
       accessibilityState={{ busy: loading, disabled: isDisabled }}
       className={cn(
-        'h-13 flex-row items-center justify-center gap-2 rounded-full px-5 active:opacity-80',
+        'h-14 flex-row items-center justify-center gap-2 rounded-full px-5 active:opacity-80',
         variant === 'primary' ? 'bg-accent' : 'bg-default',
         isDisabled && !loading && 'opacity-40',
       )}
@@ -258,11 +253,11 @@ export function Segmented<T extends string | number>({ onChange, options, value 
           <Pressable
             accessibilityRole="radio"
             accessibilityState={{ checked: selected }}
-            className={cn('flex-1 items-center justify-center rounded-full', selected && 'bg-surface')}
+            className={cn('flex-1 items-center justify-center rounded-full', selected && 'bg-accent')}
             key={option.value}
             onPress={() => onChange(option.value)}
           >
-            <Text className={cn('font-semibold text-sm', selected ? 'text-foreground' : 'text-muted')}>
+            <Text className={cn('font-semibold text-sm', selected ? 'text-accent-foreground' : 'text-muted')}>
               {option.label}
             </Text>
           </Pressable>

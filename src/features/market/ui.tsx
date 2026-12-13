@@ -11,8 +11,8 @@ const WIDE_LOGO_ZOOM: Record<string, number> = { 'nvidia-xstock': 1.32 }
 export function Logo({ company, size = 44 }: { company: Company | undefined; size?: number }) {
   if (company?.id === 'sp500-xstock') {
     return (
-      <View className="items-center justify-center rounded-full bg-card" style={{ height: size, width: size }}>
-        <Text className="font-semibold text-card-foreground" style={{ fontSize: size * 0.34 }}>
+      <View className="items-center justify-center rounded-full bg-foreground" style={{ height: size, width: size }}>
+        <Text className="font-bold text-background" style={{ fontSize: size * 0.34 }}>
           500
         </Text>
       </View>
@@ -28,18 +28,6 @@ export function Logo({ company, size = 44 }: { company: Company | undefined; siz
         transition={150}
       />
     </View>
-  )
-}
-
-/** How far a holding moved, as a percentage. */
-export function Percent({ value }: { value: number }) {
-  const text = `${Math.abs(value).toFixed(1)}%`
-  if (text === '0.0%') return <Text className="font-normal text-sm tabular-nums text-muted">{text}</Text>
-  return (
-    <Text className={`font-normal text-sm tabular-nums ${value > 0 ? 'text-accent' : 'text-danger'}`}>
-      {value > 0 ? '+' : '-'}
-      {text}
-    </Text>
   )
 }
 

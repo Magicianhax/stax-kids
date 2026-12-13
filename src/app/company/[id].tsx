@@ -4,7 +4,8 @@ import { ActivityIndicator, Linking, View } from 'react-native'
 
 import { getHoldings } from '@/features/family/family'
 import { useActiveChild, useFamily } from '@/features/family/family-store'
-import { Change } from '@/features/family/ui/balance-card'
+import { Change } from '@/features/family/ui/change'
+import { useCompanyColour } from '@/features/family/ui/company-blocks'
 import { formatMoney } from '@/features/market/money'
 import { PriceChart } from '@/features/market/price-chart'
 import { Attribution, Logo } from '@/features/market/ui'
@@ -14,7 +15,8 @@ import { Body, Button, Figure, List, Row, Screen, Section, Segmented } from '@/f
 
 export default function CompanyScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const { accent } = useTheme()
+  const { onBlock } = useTheme()
+  const colourOf = useCompanyColour()
   const state = useFamily()
   const child = useActiveChild()
   const { companies, currency, rate } = useMarket()
@@ -25,33 +27,43 @@ export default function CompanyScreen() {
 
   return (
     <Screen title={company?.name} titleIcon={<Logo company={company} size={24} />}>
-      {holding && rate !== undefined ? (
-        <View className="gap-1 px-1">
-          <Figure>{formatMoney(holding.valueUsd * rate, currency)}</Figure>
-          <Change amount={(holding.valueUsd - holding.paidUsd) * rate} currency={currency} />
-          {state.practice ? <Body className="text-muted">Practice</Body> : null}
+      <View className="gap-3">
+        <View className="gap-5 rounded-[32px] p-5" style={{ backgroundColor: colourOf(id) }}>
+          {holding && rate !== undefined ? (
+            <View className="gap-1">
+              <Figure className="text-block-foreground">{formatMoney(holding.valueUsd * rate, currency)}</Figure>
+              <View className="flex-row justify-between gap-3">
+                <Change
+                  amount={(holding.valueUsd - holding.paidUsd) * rate}
+                  className="text-block-foreground"
+                  currency={currency}
+                />
+                {state.practice ? <Body className="text-block-foreground">Practice</Body> : null}
+              </View>
+            </View>
+          ) : null}
+          {chart.data && rate !== undefined ? (
+            <PriceChart
+              currency={currency}
+              days={days}
+              key={days}
+              name={company?.name ?? ''}
+              prices={chart.data.prices}
+              rate={rate}
+            />
+          ) : (
+            // As tall as the chart, so the page does not jump when it arrives.
+            <View className="h-64 items-center justify-center">
+              {chart.error ? (
+                <Button icon="refresh" loading={chart.isFetching} onPress={() => void chart.refetch()}>
+                  Load the chart
+                </Button>
+              ) : (
+                <ActivityIndicator color={onBlock} />
+              )}
+            </View>
+          )}
         </View>
-      ) : null}
-
-      <View className="gap-4">
-        {chart.data && rate !== undefined ? (
-          <PriceChart
-            currency={currency}
-            days={days}
-            key={days}
-            name={company?.name ?? ''}
-            prices={chart.data.prices}
-            rate={rate}
-          />
-        ) : chart.error ? (
-          <Button icon="refresh" loading={chart.isFetching} onPress={() => void chart.refetch()} variant="quiet">
-            Load the chart
-          </Button>
-        ) : (
-          <View className="h-52 items-center justify-center">
-            <ActivityIndicator color={accent} />
-          </View>
-        )}
         <Segmented
           onChange={setDays}
           options={[

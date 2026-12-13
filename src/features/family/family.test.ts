@@ -5,6 +5,7 @@ import {
   addChore,
   approveChore,
   emptyFamily,
+  getCompanyOrder,
   getHoldings,
   groupPayday,
   payPractice,
@@ -155,6 +156,19 @@ describe('real purchases', () => {
   it('puts chores back in line when the purchase failed', () => {
     const family = releasePurchase(startPurchase(ready, purchase), 'sig')
     expect(groupPayday(family.chores, 1)).toHaveLength(1)
+  })
+
+  it('keeps the order companies were first earned in', () => {
+    const pay = (family: Family, at: number) => payPractice(family, groupPayday(family.chores, 1), [netflix, apple], at)
+    let family = pay(familyWith([{ id: 'a', amount: 2, companyId: netflix.id }]), 1)
+    for (const [id, companyId] of [
+      ['b', apple.id],
+      ['c', netflix.id],
+    ]) {
+      family = addChore(family, { id, childId: 'kid', title: id, amount: 9, repeats: false, createdAt: 2 })
+      family = pay(approveChore(submitChore(family, id, companyId), id, 'x', 2), 2)
+    }
+    expect(getCompanyOrder(family, 'kid')).toEqual([netflix.id, apple.id])
   })
 
   it('never mixes practice slices into the real jar', () => {
