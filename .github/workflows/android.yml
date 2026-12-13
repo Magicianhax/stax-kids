@@ -47,13 +47,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - uses: actions/setup-java@v4
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      # After prebuild, because the cache key comes from the Gradle files it generates.
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
           cache: gradle
-      - run: npm ci
-      - run: npx expo prebuild --platform android --no-install
       - run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
         working-directory: android
       - run: cp android/app/build/outputs/apk/release/app-release.apk stax-kids.apk
