@@ -1,62 +1,45 @@
 import '../global.css'
 
-import Ionicons from '@expo/vector-icons/Ionicons'
-import { Tabs } from 'expo-router/js-tabs'
+import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold'
+import { HankenGrotesk_500Medium } from '@expo-google-fonts/hanken-grotesk/500Medium'
+import { HankenGrotesk_700Bold } from '@expo-google-fonts/hanken-grotesk/700Bold'
+import { useFonts } from 'expo-font'
+import * as Notifications from 'expo-notifications'
+import { router, Stack } from 'expo-router'
+import * as SplashScreen from 'expo-splash-screen'
+import { useEffect } from 'react'
+
 import { AppProviders } from '@/features/core/data-access/app-providers'
+import { useSettlePurchases } from '@/features/payday/use-payday'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 
+void SplashScreen.preventAutoHideAsync()
+
 export default function Layout() {
-  return (
+  const [loaded, error] = useFonts({ Fraunces_600SemiBold, HankenGrotesk_500Medium, HankenGrotesk_700Bold })
+  const ready = loaded || error
+
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync()
+  }, [ready])
+
+  return ready ? (
     <AppProviders>
-      <AppTabs />
+      <Screens />
     </AppProviders>
-  )
+  ) : null
 }
 
-function AppTabs() {
-  const { backgroundColor, isDark, mutedColor, tintColor } = useTheme()
+function Screens() {
+  const { background } = useTheme()
+  useSettlePurchases()
 
-  return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        sceneStyle: { backgroundColor },
-        tabBarActiveTintColor: tintColor,
-        tabBarHideOnKeyboard: true,
-        tabBarInactiveTintColor: mutedColor,
-        tabBarStyle: {
-          backgroundColor,
-          borderTopColor: isDark ? '#1F2937' : '#E5E7EB',
-        },
-      }}
-    >
-      <Tabs.Screen
-        name="(wallet)"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'wallet' : 'wallet-outline'} size={size} />
-          ),
-          title: 'Wallet',
-        }}
-      />
-      <Tabs.Screen
-        name="tools"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'construct' : 'construct-outline'} size={size} />
-          ),
-          title: 'Tools',
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'settings' : 'settings-outline'} size={size} />
-          ),
-          title: 'Settings',
-        }}
-      />
-    </Tabs>
-  )
+  useEffect(() => {
+    const subscription = Notifications.addNotificationResponseReceivedListener(({ notification }) => {
+      if (notification.request.content.data?.url === '/parent/payday') router.push('/parent/payday')
+    })
+    return () => subscription.remove()
+  }, [])
+
+  return <Stack screenOptions={{ contentStyle: { backgroundColor: background }, headerShown: false }} />
 }

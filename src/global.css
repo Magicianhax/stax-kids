@@ -3,3 +3,47 @@
 
 @import 'heroui-native/styles';
 @source '../node_modules/heroui-native/lib';
+
+/* Stax brand: sage on warm paper. Values match docs/BRAND.md in the Stax repository. */
+@theme {
+  --font-display: 'Fraunces_600SemiBold';
+  --font-normal: 'HankenGrotesk_500Medium';
+  --font-medium: 'HankenGrotesk_500Medium';
+  --font-semibold: 'HankenGrotesk_700Bold';
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      --background: #eef1e8;
+      --foreground: #232a25;
+      --surface: #ffffff;
+      --overlay: #ffffff;
+      --muted: #545d52;
+      --default: #e2e8da;
+      --accent: #377a5a;
+      --accent-foreground: #f7faf5;
+      --danger: #b03f27;
+      --danger-foreground: #f7faf5;
+      --border: #d9dfd1;
+      --field-background: #ffffff;
+      --field-foreground: #232a25;
+    }
+
+    @variant dark {
+      --background: #11150f;
+      --foreground: #eef2f0;
+      --surface: #1b2018;
+      --overlay: #1b2018;
+      --muted: #aeb6b3;
+      --default: #282f26;
+      --accent: #6cc09c;
+      --accent-foreground: #11150f;
+      --danger: #ef8f7e;
+      --danger-foreground: #11150f;
+      --border: #303830;
+      --field-background: #1b2018;
+      --field-foreground: #eef2f0;
+    }
+  }
+}

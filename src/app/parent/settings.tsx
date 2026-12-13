@@ -1,0 +1,88 @@
+import type { Address } from '@solana/kit'
+import { useMobileWallet } from '@wallet-ui/react-native-kit'
+import { useState } from 'react'
+import { Alert, View } from 'react-native'
+
+import { family, useFamily } from '@/features/family/family-store'
+import { NameField } from '@/features/family/ui/fields'
+import { Body, Button, Choice, Heading, Screen } from '@/features/shell/ui/kit'
+import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
+import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
+import { useWalletErrors } from '@/features/wallet/use-wallet-errors'
+import { ellipsify } from '@/features/wallet/util/ellipsify'
+
+export default function SettingsScreen() {
+  const { children, practice, purchases } = useFamily()
+  const { account, connect, disconnect } = useMobileWallet()
+  const showError = useWalletErrors()
+  const [name, setName] = useState('')
+
+  function changeMode(next: string) {
+    if (next === 'practice') return family.setPractice(true)
+    // Issuers do not offer these tokens everywhere, so a parent confirms before any money can move.
+    Alert.alert(
+      'Use real money?',
+      'Paydays will spend USDC from your wallet. Tokenized stocks are not available to people in the US, the UK, Canada, Australia and some other countries. Their price can go down.',
+      [
+        { style: 'cancel', text: 'Stay in practice' },
+        { onPress: () => family.setPractice(false), text: 'I can buy them here' },
+      ],
+    )
+  }
+
+  function addChild() {
+    family.addChild(name.trim())
+    setName('')
+  }
+
+  return (
+    <Screen back title="Settings">
+      <View className="gap-3">
+        <Heading>Paydays</Heading>
+        {purchases.length ? (
+          <Body className="text-muted">You can change this when the last payday is finished.</Body>
+        ) : (
+          <Choice
+            onChange={changeMode}
+            options={[
+              { label: 'Practice', value: 'practice' },
+              { label: 'Real money', value: 'real' },
+            ]}
+            value={practice ? 'practice' : 'real'}
+          />
+        )}
+      </View>
+
+      <View className="gap-3">
+        <Heading>Wallet</Heading>
+        {account ? <WalletName address={account.address} /> : null}
+        <Button
+          onPress={() => void (account ? disconnect() : connect()).catch(showError)}
+          variant={account ? 'quiet' : 'primary'}
+        >
+          {account ? 'Disconnect' : 'Connect wallet'}
+        </Button>
+      </View>
+
+      <View className="gap-3">
+        <Heading>Children</Heading>
+        <Body className="text-lg">{children.map((child) => child.name).join(', ')}</Body>
+        <NameField onChange={setName} value={name} />
+        <Button disabled={!name.trim()} onPress={addChild} variant="quiet">
+          Add child
+        </Button>
+      </View>
+    </Screen>
+  )
+}
+
+function WalletName({ address }: { address: Address }) {
+  const domain = useGetPrimarySkrDomain(address)
+  const seeker = useHasSeekerGenesisToken(address)
+  return (
+    <Body className="text-lg">
+      {typeof domain.data === 'string' ? domain.data : ellipsify(address)}
+      {seeker.data ? ', on Seeker' : ''}
+    </Body>
+  )
+}

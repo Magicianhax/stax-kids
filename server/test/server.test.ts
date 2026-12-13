@@ -1,0 +1,118 @@
+import { describe, expect, it } from 'vitest'
+
+import { handle } from '../src/app.js'
+import { COMPANIES } from '../src/catalog.js'
+import { thin } from '../src/coingecko.js'
+import { usdToUsdcRaw } from '../src/jupiter.js'
+import { checkPrice } from '../src/price-check.js'
+import { currentMultiplier, readOutcome, toShares } from '../src/solana.js'
+
+const netflixSplit = { multiplier: '1', newMultiplier: '10', newMultiplierEffectiveTimestamp: 1_763_337_300 }
+
+describe('share counts', () => {
+  it('uses the new multiplier only once it takes effect', () => {
+    const at = netflixSplit.newMultiplierEffectiveTimestamp * 1000
+    expect(currentMultiplier(netflixSplit, at - 1)).toBe(1)
+    expect(currentMultiplier(netflixSplit, at)).toBe(10)
+    expect(currentMultiplier(undefined, at)).toBe(1)
+  })
+
+  it('values a real $2 Netflix quote at about $2 after the 10-for-1 split', () => {
+    expect(toShares('318878', 10) * 62.49).toBeCloseTo(1.9927, 3)
+  })
+})
+
+describe('price check', () => {
+  const base = {
+    usd: 2,
+    rawAmount: '318878',
+    slippageBps: 100,
+    includedFeeUsd: 0,
+    multiplier: 10,
+    priceUsd: 62.49,
+    priceUpdatedAt: 1_000,
+    now: 2_000,
+  }
+
+  it('passes a fair price', () => {
+    expect(checkPrice(base).ok).toBe(true)
+  })
+
+  it('refuses when too little comes back', () => {
+    expect(checkPrice({ ...base, rawAmount: '200000' })).toMatchObject({ ok: false, reason: 'too_expensive' })
+  })
+
+  it('does not mistake an included network fee for a bad price', () => {
+    const small = { ...base, usd: 1, rawAmount: '151500' }
+    expect(checkPrice(small).ok).toBe(false)
+    expect(checkPrice({ ...small, includedFeeUsd: 0.045 }).ok).toBe(true)
+  })
+
+  it('refuses when the price may move too far before it is bought', () => {
+    expect(checkPrice({ ...base, slippageBps: 500 }).ok).toBe(false)
+  })
+
+  it('refuses an old price', () => {
+    const now = base.priceUpdatedAt + 2 * 60 * 60_000
+    expect(checkPrice({ ...base, now })).toMatchObject({ ok: false, reason: 'stale_price' })
+  })
+})
+
+describe('reading a purchase from the chain', () => {
+  const balance = (amount: string, owner = 'me', mint = 'nflx') => ({ mint, owner, uiTokenAmount: { amount } })
+  const transaction = (err: unknown, pre: ReturnType<typeof balance>[], post: ReturnType<typeof balance>[]) => ({
+    meta: { err, preTokenBalances: pre, postTokenBalances: post },
+    transaction: { signatures: ['jupiter', 'family'] },
+  })
+
+  it('counts only what this wallet gained of this company', () => {
+    const post = [balance('350'), balance('999', 'pool'), balance('5', 'me', 'other')]
+    expect(readOutcome(transaction(null, [balance('100')], post), 'me', 'nflx')).toEqual({
+      status: 'done',
+      rawAmount: '250',
+      transactionId: 'jupiter',
+    })
+  })
+
+  it('handles a first purchase', () => {
+    expect(readOutcome(transaction(null, [], [balance('40')]), 'me', 'nflx')).toEqual({
+      status: 'done',
+      rawAmount: '40',
+      transactionId: 'jupiter',
+    })
+  })
+
+  it('reports failure and not-yet-known separately', () => {
+    expect(readOutcome(transaction({ code: 1 }, [], []), 'me', 'nflx')).toEqual({ status: 'failed' })
+    expect(readOutcome(null, 'me', 'nflx')).toEqual({ status: 'pending' })
+  })
+})
+
+describe('requests', () => {
+  const post = (path: string, body: unknown) =>
+    handle(new Request(`http://x${path}`, { method: 'POST', body: JSON.stringify(body) }))
+
+  it('rejects unknown routes, companies and amounts before calling anyone', async () => {
+    const wallet = 'So11111111111111111111111111111111111111112'
+    expect((await handle(new Request('http://x/nope'))).status).toBe(404)
+    expect((await handle(new Request('http://x/v1/chart?id=dogecoin'))).status).toBe(400)
+    expect((await post('/v1/quote', { companyId: 'apple-xstock', usd: 5_000, wallet })).status).toBe(400)
+    expect((await post('/v1/quote', { companyId: 'apple-xstock', usd: 2, wallet: 'nope' })).status).toBe(400)
+  })
+})
+
+it('keeps chart ends when thinning', () => {
+  const result = thin(
+    Array.from({ length: 721 }, (_, i) => i),
+    90,
+  )
+  expect([result.length, result[0], result.at(-1)]).toEqual([90, 0, 720])
+})
+
+it('converts dollars to USDC units exactly', () => {
+  expect(usdToUsdcRaw(2.35)).toBe('2350000')
+})
+
+it('lists each company once', () => {
+  expect(new Set(COMPANIES.map((company) => company.mint)).size).toBe(COMPANIES.length)
+})

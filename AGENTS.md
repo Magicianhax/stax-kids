@@ -1,0 +1,40 @@
+# Stax Kids, for coding agents
+
+Read `README.md` for what the app does.
+
+## Map
+
+| Path                                  | What lives there                                                |
+| ------------------------------------- | --------------------------------------------------------------- |
+| `src/features/family/family.ts`       | Every rule about chores and money. Pure functions, fully tested |
+| `src/features/family/family-store.ts` | Saves the family on the phone. The only place that changes it   |
+| `src/features/payday/`                | Wallet signing, buying, and settling purchases                  |
+| `src/features/market/`                | Prices, currencies, charts, and the client for `server/`        |
+| `src/features/shell/ui/kit.tsx`       | Shared UI. Use these before making a new component              |
+| `src/app/`                            | Screens, one file per route                                     |
+| `server/`                             | Holds the keys. Talks to Coingecko, Jupiter and Solana          |
+
+## Verify
+
+`npm run verify` runs types, lint and tests for the app and the server. Run it before saying something works.
+
+## Rules
+
+- **Never put a key in the app, or in any `EXPO_PUBLIC_` variable.** Everything in an APK can be read. A leaked key also
+  disqualifies the hackathon entry.
+- **Never release a purchase because a request failed.** Only the chain, or an expired transaction, proves that nothing was
+  bought. See `useSettlePurchases`.
+- **Never add practice and real slices together.**
+- **Always apply the multiplier** when turning a token amount into shares.
+- Show `<Attribution />` on every screen with Coingecko data.
+- Before adding a company, run `npm --prefix server run check:live`. Roblox was left out because its Coingecko price was
+  stale.
+- Say company, not token. Say buy, not swap. No helper text or taglines.
+- Colours and fonts come from `src/global.css`. `use-theme.ts` mirrors it for icons, so change both.
+
+## Things that surprise people
+
+- Jupiter pays the network fee when a wallet has no SOL, and then signs first. The family wallet's signature is not the
+  transaction id in that case. `findOutcome` in `server/src/solana.ts` handles both.
+- The browser preview (`npx expo start --web`) is only for looking at screens. The wallet, the camera and the phone lock
+  need Android.
