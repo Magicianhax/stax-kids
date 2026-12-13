@@ -1,11 +1,7 @@
 import { Image } from 'expo-image'
-import { useState } from 'react'
 import { Linking, Text, View } from 'react-native'
-import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg'
 
-import { useTheme } from '@/features/shell/data-access/use-theme'
 import type { Company } from './api'
-import { chartPaths } from './chart-path'
 
 /** The token images draw a frame around the logo. Zooming in leaves only the logo. */
 const LOGO_ZOOM = 1.45
@@ -31,34 +27,6 @@ export function Logo({ company, size = 44 }: { company: Company | undefined; siz
         style={{ height: size, transform: [{ scale }], width: size }}
         transition={150}
       />
-    </View>
-  )
-}
-
-export function PriceChart({ label, prices }: { label: string; prices: [number, number][] }) {
-  const { accent } = useTheme()
-  const [width, setWidth] = useState(0)
-  const height = 180
-  const paths = width ? chartPaths(prices, width, height) : undefined
-  return (
-    <View
-      accessibilityLabel={label}
-      accessibilityRole="image"
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-      style={{ height }}
-    >
-      {paths ? (
-        <Svg height={height} width={width}>
-          <Defs>
-            <LinearGradient id="fade" x1="0" x2="0" y1="0" y2="1">
-              <Stop offset="0" stopColor={accent} stopOpacity={0.16} />
-              <Stop offset="1" stopColor={accent} stopOpacity={0} />
-            </LinearGradient>
-          </Defs>
-          <Path d={paths.area} fill="url(#fade)" />
-          <Path d={paths.line} fill="none" stroke={accent} strokeLinejoin="round" strokeWidth={2} />
-        </Svg>
-      ) : null}
     </View>
   )
 }

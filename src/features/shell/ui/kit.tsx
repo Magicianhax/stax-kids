@@ -14,25 +14,26 @@ type ScreenProps = PropsWithChildren<{
   /** Replaces the title bar. */
   header?: ReactNode
   title?: string
+  /** Small, beside the title. */
+  titleIcon?: ReactNode
   right?: ReactNode
   /** Stays in reach at the bottom while the content scrolls. */
   footer?: ReactNode
 }>
 
-export function Screen({ children, footer, header, right, title }: ScreenProps) {
+export function Screen({ children, footer, header, right, title, titleIcon }: ScreenProps) {
   const insets = useSafeAreaInsets()
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       {header ?? (
         <View className="h-14 flex-row items-center px-2">
           <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} />
-          <Text
-            accessibilityRole="header"
-            className="flex-1 text-center font-semibold text-lg text-foreground"
-            numberOfLines={1}
-          >
-            {title}
-          </Text>
+          <View className="flex-1 flex-row items-center justify-center gap-2">
+            {titleIcon}
+            <Text accessibilityRole="header" className="shrink font-semibold text-lg text-foreground" numberOfLines={1}>
+              {title}
+            </Text>
+          </View>
           {right ?? <View className="size-12" />}
         </View>
       )}
@@ -209,7 +210,7 @@ export function Dropdown({ label, onChange, options, value }: PickerProps<string
       <Select.Portal>
         <Select.Overlay />
         <Select.Content align="start" placement="bottom" presentation="popover" width="trigger">
-          <ScrollView style={{ maxHeight: 320 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 320 }}>
             {options.map((option) => (
               <Select.Item className="min-h-12" key={option.value} label={option.label} value={option.value} />
             ))}

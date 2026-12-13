@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest'
 
-import { chartPaths, describeMove } from './chart-path'
+import { chartShape, describeMove, nearestPoint, type Prices } from './chart-path'
 
 it('draws from edge to edge and stays inside the box', () => {
-  const paths = chartPaths(
+  const shape = chartShape(
     [
       [0, 10],
       [5, 20],
@@ -12,16 +12,22 @@ it('draws from edge to edge and stays inside the box', () => {
     100,
     50,
   )
-  expect(paths?.line).toBe('M0.0 44.0L50.0 6.0L100.0 25.0')
-  expect(chartPaths([[0, 1]], 100, 50)).toBeUndefined()
+  expect(shape?.line).toBe('M0.0 42.0L50.0 8.0L100.0 25.0')
+  expect(shape?.points[1]).toEqual({ x: 50, y: 8 })
+  expect(chartShape([[0, 1]], 100, 50)).toBeUndefined()
 })
 
 it('draws a flat price through the middle', () => {
-  const flat: [number, number][] = [
+  const flat: Prices = [
     [0, 5],
     [10, 5],
   ]
-  expect(chartPaths(flat, 100, 50)?.line).toBe('M0.0 25.0L100.0 25.0')
+  expect(chartShape(flat, 100, 50)?.line).toBe('M0.0 25.0L100.0 25.0')
+})
+
+it('finds the price under a finger, even past the edges', () => {
+  const points = [{ x: 0 }, { x: 40 }, { x: 100 }]
+  expect([-30, 0, 19, 21, 69, 71, 400].map((x) => nearestPoint(points, x))).toEqual([0, 0, 0, 1, 1, 2, 2])
 })
 
 it('says how big the move was', () => {

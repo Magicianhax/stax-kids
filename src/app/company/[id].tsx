@@ -5,9 +5,9 @@ import { ActivityIndicator, Linking, View } from 'react-native'
 import { getHoldings } from '@/features/family/family'
 import { useActiveChild, useFamily } from '@/features/family/family-store'
 import { Change } from '@/features/family/ui/balance-card'
-import { describeMove } from '@/features/market/chart-path'
 import { formatMoney } from '@/features/market/money'
-import { Attribution, Logo, PriceChart } from '@/features/market/ui'
+import { PriceChart } from '@/features/market/price-chart'
+import { Attribution, Logo } from '@/features/market/ui'
 import { useChart, useMarket } from '@/features/market/use-market'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { Body, Button, Figure, List, Row, Screen, Section, Segmented } from '@/features/shell/ui/kit'
@@ -24,26 +24,25 @@ export default function CompanyScreen() {
   const holding = child ? getHoldings(state, child.id, companies).find((item) => item.companyId === id) : undefined
 
   return (
-    <Screen title={company?.name}>
-      <View className="flex-row items-center gap-4 px-1">
-        <View className="flex-1 gap-1">
-          {holding && rate !== undefined ? (
-            <>
-              <Figure>{formatMoney(holding.valueUsd * rate, currency)}</Figure>
-              <Change amount={(holding.valueUsd - holding.paidUsd) * rate} currency={currency} />
-              {state.practice ? <Body className="text-muted">Practice</Body> : null}
-            </>
-          ) : null}
+    <Screen title={company?.name} titleIcon={<Logo company={company} size={24} />}>
+      {holding && rate !== undefined ? (
+        <View className="gap-1 px-1">
+          <Figure>{formatMoney(holding.valueUsd * rate, currency)}</Figure>
+          <Change amount={(holding.valueUsd - holding.paidUsd) * rate} currency={currency} />
+          {state.practice ? <Body className="text-muted">Practice</Body> : null}
         </View>
-        <Logo company={company} size={56} />
-      </View>
+      ) : null}
 
       <View className="gap-4">
-        {chart.data ? (
-          <View className="gap-3">
-            <PriceChart label={`${company?.name} price over ${days} days`} prices={chart.data.prices} />
-            <Body className="px-1 text-sm text-muted">{describeMove(chart.data.prices)}</Body>
-          </View>
+        {chart.data && rate !== undefined ? (
+          <PriceChart
+            currency={currency}
+            days={days}
+            key={days}
+            name={company?.name ?? ''}
+            prices={chart.data.prices}
+            rate={rate}
+          />
         ) : chart.error ? (
           <Button icon="refresh" loading={chart.isFetching} onPress={() => void chart.refetch()} variant="quiet">
             Load the chart
