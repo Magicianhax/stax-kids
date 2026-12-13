@@ -26,7 +26,7 @@ export default function ProfileScreen() {
   const saved = holdings.reduce((sum, holding) => sum + holding.valueUsd, 0) * (rate ?? 0)
   const streak = getStreak(state, child.id, now)
   const badges = getBadges(state, child.id, saved, now)
-  const done = state.chores.filter((chore) => chore.childId === child.id && chore.doneAt !== undefined).length
+  const done = state.chores.filter((chore) => chore.childId === child.id && chore.status !== 'todo').length
 
   return (
     <Screen title={child.name}>
