@@ -32,6 +32,7 @@ Read `README.md` for what the app does.
 - Say company, not token. Say buy, not swap. No helper text or taglines.
 - Colours and fonts are declared once, in `src/global.css`. Use classes, or `useTheme()` where a value is needed.
 - One large `Figure` per screen. Put rows in `List`, and never a card inside a card.
+- Reach the wallet only through `useWallet()`. It picks Seeker Connect or Mobile Wallet Adapter.
 
 ## Things that surprise people
 

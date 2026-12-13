@@ -1,4 +1,3 @@
-import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import * as Haptics from 'expo-haptics'
 import { router } from 'expo-router'
 import { View } from 'react-native'
@@ -11,16 +10,18 @@ import { useMarket } from '@/features/market/use-market'
 import { cancelPaydayReminder } from '@/features/payday/reminder'
 import { usePayday, usePracticePayday, useQuotes } from '@/features/payday/use-payday'
 import { Body, Button, Figure, List, Row, Screen } from '@/features/shell/ui/kit'
+import { ConnectWallet } from '@/features/wallet/connect-wallet'
+import { useWallet } from '@/features/wallet/use-wallet'
 import { useWalletErrors } from '@/features/wallet/use-wallet-errors'
 
 export default function PaydayScreen() {
   const { chores, practice, purchases } = useFamily()
   const { companies, currency, rate } = useMarket()
-  const { account, connect } = useMobileWallet()
+  const { address } = useWallet()
   const showError = useWalletErrors()
   const legs = rate === undefined ? [] : groupPayday(chores, rate)
   const ready = legs.filter((leg) => leg.ready)
-  const quotes = useQuotes(practice ? [] : legs, account?.address)
+  const quotes = useQuotes(practice ? [] : legs, address)
   const payday = usePayday()
   const practicePayday = usePracticePayday()
   const paying = payday.isPending || practicePayday.isPending
@@ -28,10 +29,6 @@ export default function PaydayScreen() {
 
   async function pay() {
     try {
-      if (!account) {
-        await connect()
-        return
-      }
       if (practice) await practicePayday.mutateAsync({ legs, prices: companies })
       else if (quotes.data) await payday.mutateAsync({ legs, quotes: quotes.data })
       void cancelPaydayReminder()
@@ -43,25 +40,22 @@ export default function PaydayScreen() {
     }
   }
 
-  const needsQuotes = Boolean(account) && !practice
-  const label = !account
-    ? 'Connect wallet'
-    : practice
-      ? 'Sign practice payday'
-      : `Pay ${formatMoney(total, 'usd')} in USDC`
+  const needsQuotes = Boolean(address) && !practice
 
   return (
     <Screen
       footer={
-        ready.length ? (
+        !ready.length ? undefined : !address ? (
+          <ConnectWallet />
+        ) : (
           <Button
             disabled={needsQuotes && !quotes.data}
             loading={paying || (needsQuotes && quotes.isFetching && !quotes.data)}
             onPress={() => void pay()}
           >
-            {label}
+            {practice ? 'Sign practice payday' : `Pay ${formatMoney(total, 'usd')} in USDC`}
           </Button>
-        ) : undefined
+        )
       }
       title="Payday"
     >

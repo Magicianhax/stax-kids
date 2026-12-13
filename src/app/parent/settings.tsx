@@ -1,5 +1,4 @@
 import type { Address } from '@solana/kit'
-import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { useState } from 'react'
 import { Alert } from 'react-native'
 
@@ -8,12 +7,14 @@ import { NameField } from '@/features/family/ui/fields'
 import { Body, Button, List, Row, Screen, Section, Segmented } from '@/features/shell/ui/kit'
 import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
 import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
+import { ConnectWallet } from '@/features/wallet/connect-wallet'
+import { useWallet } from '@/features/wallet/use-wallet'
 import { useWalletErrors } from '@/features/wallet/use-wallet-errors'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 
 export default function SettingsScreen() {
   const { children, practice, purchases } = useFamily()
-  const { account, connect, disconnect } = useMobileWallet()
+  const { address, disconnect } = useWallet()
   const showError = useWalletErrors()
   const [name, setName] = useState('')
 
@@ -53,13 +54,16 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title="Wallet">
-        {account ? <WalletName address={account.address} /> : null}
-        <Button
-          onPress={() => void (account ? disconnect() : connect()).catch(showError)}
-          variant={account ? 'quiet' : 'primary'}
-        >
-          {account ? 'Disconnect' : 'Connect wallet'}
-        </Button>
+        {address ? (
+          <>
+            <WalletName address={address} />
+            <Button onPress={() => void disconnect().catch(showError)} variant="quiet">
+              Disconnect
+            </Button>
+          </>
+        ) : (
+          <ConnectWallet />
+        )}
       </Section>
 
       <Section title="Children">

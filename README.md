@@ -40,8 +40,11 @@ so its multiplier is 10, and an app that ignores it shows a tenth of the real va
 
 ## How Solana Mobile is used
 
-- **Mobile Wallet Adapter** connects the family wallet and signs a whole payday in one approval, one transaction per
-  company ([`use-payday.ts`](src/features/payday/use-payday.ts)).
+- **Seeker Connect** is used on a Seeker. It opens the phone's own wallet directly.
+- **Mobile Wallet Adapter** is used on every other Android phone, with any Solana wallet app. The app checks which one
+  applies without opening anything, so a parent never has to choose ([`use-wallet.ts`](src/features/wallet/use-wallet.ts)).
+- **One approval for a whole payday.** Both sign one transaction per company together
+  ([`use-payday.ts`](src/features/payday/use-payday.ts)).
 - **Jupiter** builds and sends each USDC to xStock swap ([`jupiter.ts`](server/src/jupiter.ts)).
 - **No double payments.** Each signed purchase is saved on the phone before it is sent. If the app closes or the
   connection drops, the app looks the purchase up on Solana before its chores can be paid again.

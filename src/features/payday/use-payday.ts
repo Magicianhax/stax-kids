@@ -1,34 +1,14 @@
-import {
-  type Address,
-  getBase58Decoder,
-  getBase64EncodedWireTransaction,
-  getBase64Encoder,
-  getTransactionDecoder,
-  type Transaction,
-} from '@solana/kit'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMobileWallet } from '@wallet-ui/react-native-kit'
 
 import type { Leg, Price } from '@/features/family/family'
 import { family, useFamily } from '@/features/family/family-store'
 import { api, type Quote } from '@/features/market/api'
 import { formatMoney } from '@/features/market/money'
+import { useWallet } from '@/features/wallet/use-wallet'
+import { readOwnSignature, readPurchase, toBase64 } from './transaction'
 
 /** Long after a Solana transaction can still land, so a missing one is known to be dead. */
 const EXPIRED_AFTER_MS = 4 * 60_000
-
-function decode(quote: Quote, wallet: string): Transaction {
-  const transaction = getTransactionDecoder().decode(getBase64Encoder().encode(quote.transaction))
-  if (!(wallet in transaction.signatures)) throw new Error('This purchase was not made for your wallet.')
-  return transaction as Transaction
-}
-
-/** Jupiter may sign too, to pay the fee, so this reads the family wallet's signature and no other. */
-function ownSignature(transaction: Transaction, wallet: string): string {
-  const bytes = transaction.signatures[wallet as Address]
-  if (!bytes) throw new Error('The wallet did not sign this payday.')
-  return getBase58Decoder().decode(bytes)
-}
 
 /** Prices every purchase first. Nothing is signed or bought here. */
 export function useQuotes(legs: Leg[], wallet: string | undefined) {
@@ -51,20 +31,18 @@ export function useQuotes(legs: Leg[], wallet: string | undefined) {
 }
 
 export function usePayday() {
-  const { account, signTransactions } = useMobileWallet()
+  const { address: wallet, signTransactions } = useWallet()
 
   return useMutation({
     mutationFn: async ({ legs, quotes }: { legs: Leg[]; quotes: Quote[] }) => {
-      if (!account) throw new Error('Connect your wallet first.')
-      const wallet = account.address as string
-
-      const signed = await signTransactions(quotes.map((quote) => decode(quote, wallet)))
+      if (!wallet) throw new Error('Connect your wallet first.')
+      const signed = await signTransactions(quotes.map((quote) => readPurchase(quote.transaction, wallet)))
 
       const purchases = quotes.map((quote, i) => ({
         companyId: quote.companyId,
         requestId: quote.requestId,
-        signature: ownSignature(signed[i], wallet),
-        signedTransaction: getBase64EncodedWireTransaction(signed[i]) as string,
+        signature: readOwnSignature(signed[i], wallet),
+        signedTransaction: toBase64(signed[i]),
         usd: quote.usd,
       }))
 
@@ -111,19 +89,19 @@ export function useSettlePurchases() {
 
 /** A full payday with nothing bought: the wallet signs a receipt, and real prices fill the jar. */
 export function usePracticePayday() {
-  const { account, signMessages } = useMobileWallet()
+  const { address, signMessage } = useWallet()
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: async ({ legs, prices }: { legs: Leg[]; prices: (Price & { name: string })[] }) => {
-      if (!account) throw new Error('Connect your wallet first.')
+      if (!address) throw new Error('Connect your wallet first.')
       const ready = legs.filter((leg) => leg.ready)
       const lines = ready.map((leg) => {
         const name = prices.find((price) => price.id === leg.companyId)?.name ?? leg.companyId
         return `${name}: ${formatMoney(leg.usd, 'usd')}`
       })
       const receipt = ['Stax Kids practice payday', 'No money moves.', '', ...lines].join('\n')
-      await signMessages(new TextEncoder().encode(receipt))
+      await signMessage(new TextEncoder().encode(receipt))
       family.payPractice(ready, prices)
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['companies'] }),

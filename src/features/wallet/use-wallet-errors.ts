@@ -1,6 +1,7 @@
 import { useToast } from 'heroui-native/toast'
 
 import { formatError } from '@/features/wallet/util/format-error'
+import { isShownBySeeker } from './seeker'
 
 /** Closing the wallet without approving is a choice, so it shows nothing. */
 export function isCancelled(error: unknown): boolean {
@@ -12,7 +13,7 @@ export function isCancelled(error: unknown): boolean {
 export function useWalletErrors() {
   const { toast } = useToast()
   return (error: unknown) => {
-    if (isCancelled(error)) return
+    if (isCancelled(error) || isShownBySeeker(error)) return
     const noWallet = /ERROR_WALLET_NOT_FOUND|no installed wallet/i.test(`${formatError(error)} ${codeOf(error)}`)
     toast.show({
       description: noWallet ? 'Install a Solana wallet on this phone, then try again.' : formatError(error),
