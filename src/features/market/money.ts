@@ -1,23 +1,24 @@
-export const CURRENCIES = [
-  'usd',
-  'eur',
-  'gbp',
-  'inr',
-  'pkr',
-  'bdt',
-  'ngn',
-  'zar',
-  'brl',
-  'mxn',
-  'ars',
-  'idr',
-  'php',
-  'vnd',
-  'thb',
-  'myr',
-  'try',
-  'aed',
-] as const
+/** Currencies CoinGecko converts, by name. The app offers them in this order. */
+export const CURRENCIES: Record<string, string> = {
+  ars: 'Argentine peso',
+  bdt: 'Bangladeshi taka',
+  brl: 'Brazilian real',
+  gbp: 'British pound',
+  eur: 'Euro',
+  inr: 'Indian rupee',
+  idr: 'Indonesian rupiah',
+  myr: 'Malaysian ringgit',
+  mxn: 'Mexican peso',
+  ngn: 'Nigerian naira',
+  pkr: 'Pakistani rupee',
+  php: 'Philippine peso',
+  zar: 'South African rand',
+  thb: 'Thai baht',
+  try: 'Turkish lira',
+  aed: 'UAE dirham',
+  usd: 'US dollar',
+  vnd: 'Vietnamese dong',
+}
 
 /** Currencies whose everyday prices have no cents. */
 const WHOLE = new Set(['inr', 'pkr', 'bdt', 'ngn', 'ars', 'idr', 'php', 'vnd', 'thb', 'try'])

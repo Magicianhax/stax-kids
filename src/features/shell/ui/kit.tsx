@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { router } from 'expo-router'
+import { Select } from 'heroui-native/select'
 import { cn } from 'heroui-native/utils'
 import { Children, type ComponentProps, Fragment, type PropsWithChildren, type ReactNode } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, type TextProps, View } from 'react-native'
@@ -191,7 +192,35 @@ export function IconButton(props: { icon: IconName; label: string; onPress: () =
 
 type PickerProps<T> = { options: { label: string; value: T }[]; value: T | undefined; onChange: (value: T) => void }
 
-/** Pick one of many values. */
+/** Pick one of a long list. */
+export function Dropdown({ label, onChange, options, value }: PickerProps<string> & { label: string }) {
+  const { muted } = useTheme()
+  const selected = options.find((option) => option.value === value)
+  return (
+    <Select onValueChange={(option) => option && onChange(option.value)} value={selected}>
+      <Select.Trigger
+        accessibilityLabel={`${label}, ${selected?.label ?? ''}`}
+        className="h-14 flex-row items-center justify-between rounded-2xl bg-surface px-4 active:opacity-80"
+        variant="unstyled"
+      >
+        <Text className="font-semibold text-base text-foreground">{selected?.label}</Text>
+        <Ionicons color={muted} name="chevron-down" size={18} />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Overlay />
+        <Select.Content align="start" placement="bottom" presentation="popover" width="trigger">
+          <ScrollView style={{ maxHeight: 320 }}>
+            {options.map((option) => (
+              <Select.Item className="min-h-12" key={option.value} label={option.label} value={option.value} />
+            ))}
+          </ScrollView>
+        </Select.Content>
+      </Select.Portal>
+    </Select>
+  )
+}
+
+/** Pick one of a few values. */
 export function Choice<T extends string | number>({ onChange, options, value }: PickerProps<T>) {
   return (
     <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">

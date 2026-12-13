@@ -4,14 +4,14 @@ import { router } from 'expo-router'
 import { Text, View } from 'react-native'
 
 import { CURRENCIES } from '@/features/market/money'
-import { Button, Choice, Screen, Section } from '@/features/shell/ui/kit'
+import { Button, Dropdown, Screen, Section } from '@/features/shell/ui/kit'
 import { family } from './family-store'
 import { NameField } from './ui/fields'
 import { StackMark } from './ui/stack-mark'
 
 function localCurrency(): string {
   const code = getLocales()[0]?.currencyCode?.toLowerCase()
-  return CURRENCIES.find((currency) => currency === code) ?? 'usd'
+  return code && code in CURRENCIES ? code : 'usd'
 }
 
 export function SetupScreen() {
@@ -35,9 +35,10 @@ export function SetupScreen() {
       <Masthead />
       <NameField onChange={setName} onSubmit={() => name.trim() && start()} value={name} />
       <Section title="Pay chores in">
-        <Choice
+        <Dropdown
+          label="Pay chores in"
           onChange={setCurrency}
-          options={CURRENCIES.map((value) => ({ label: value.toUpperCase(), value: value as string }))}
+          options={Object.entries(CURRENCIES).map(([value, label]) => ({ label, value }))}
           value={currency}
         />
       </Section>
