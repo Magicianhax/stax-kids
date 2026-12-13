@@ -75,14 +75,18 @@ export function CompanyBlocks({ companies, currency, holdings, rate }: CompanyBl
             <View className={hasRoomForName ? 'flex-row items-end justify-between gap-2' : 'gap-0.5'}>
               <Text
                 adjustsFontSizeToFit
-                className={`shrink font-bold tabular-nums tracking-tighter text-block-foreground ${
+                className={`shrink font-bold tabular-nums tracking-tight text-block-foreground ${
                   isLarge ? 'text-5xl' : hasRoomForName ? 'text-3xl' : 'text-2xl'
                 }`}
                 numberOfLines={1}
               >
                 {value}
               </Text>
-              <Text className={`font-semibold tabular-nums text-block-foreground ${isLarge ? 'text-base' : 'text-sm'}`}>
+              <Text
+                className={`font-semibold tabular-nums ${isLarge ? 'text-base' : 'text-sm'} ${
+                  holding.valueUsd < holding.paidUsd ? 'text-block-down' : 'text-block-up'
+                }`}
+              >
                 {move}
               </Text>
             </View>

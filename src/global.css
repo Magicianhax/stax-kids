@@ -7,10 +7,10 @@
 
 /* The only place colours and fonts are declared. Icons and drawings read these through use-theme.ts. */
 @theme {
-  --font-normal: 'Lexend_500Medium';
-  --font-medium: 'Lexend_500Medium';
-  --font-semibold: 'Lexend_700Bold';
-  --font-bold: 'Lexend_800ExtraBold';
+  --font-normal: 'Figtree_500Medium';
+  --font-medium: 'Figtree_500Medium';
+  --font-semibold: 'Figtree_600SemiBold';
+  --font-bold: 'Figtree_700Bold';
 }
 
 /* Static, because code picks these by number. Without it the ones no class mentions are left out. */
@@ -22,58 +22,70 @@
   --color-block-5: var(--block-5);
   --color-block-6: var(--block-6);
   --color-block-foreground: var(--block-foreground);
+  --color-block-up: var(--block-up);
+  --color-block-down: var(--block-down);
+  --color-up: var(--up);
+  --color-down: var(--down);
 }
 
 @layer theme {
   :root {
     @variant light {
       --background: #fbfbf8;
-      --foreground: #131b2b;
+      --foreground: #141416;
       --surface: #f0f1ea;
       --overlay: #f0f1ea;
-      --muted: #4b5261;
+      --muted: #55565c;
       --default: #e5e7de;
-      --accent: #131b2b;
+      --accent: #141416;
       --accent-foreground: #fbfbf8;
       --danger: #b3382a;
       --danger-foreground: #fbfbf8;
       --border: #dfe1d8;
       --field-background: #f0f1ea;
-      --field-foreground: #131b2b;
+      --field-foreground: #141416;
+      --up: #17714a;
+      --down: #b3382a;
 
-      /* One flat colour per company, and the text that reads on all of them. */
+      /* One flat colour per company. Moves stay in the text colour, which reads on all of them. */
       --block-1: #ff8f6b;
       --block-2: #86c5ff;
       --block-3: #8fdcb4;
       --block-4: #ffa8c9;
       --block-5: #c3b5fd;
       --block-6: #cbe26a;
-      --block-foreground: #131b2b;
+      --block-foreground: #141416;
+      --block-up: #141416;
+      --block-down: #141416;
     }
 
     @variant dark {
-      --background: #0e1420;
-      --foreground: #fbfbf8;
-      --surface: #1b2434;
-      --overlay: #1b2434;
-      --muted: #aab2c2;
-      --default: #263044;
-      --accent: #fbfbf8;
-      --accent-foreground: #131b2b;
-      --danger: #ff9a8b;
-      --danger-foreground: #131b2b;
-      --border: #2a3549;
-      --field-background: #1b2434;
-      --field-foreground: #fbfbf8;
+      --background: #0b0b0c;
+      --foreground: #f6f6f4;
+      --surface: #1c1c1f;
+      --overlay: #1c1c1f;
+      --muted: #a0a0a6;
+      --default: #2a2a2e;
+      --accent: #f6f6f4;
+      --accent-foreground: #0b0b0c;
+      --danger: #ff8f80;
+      --danger-foreground: #0b0b0c;
+      --border: #2b2b2f;
+      --field-background: #1c1c1f;
+      --field-foreground: #f6f6f4;
+      --up: #63d69c;
+      --down: #ff8f80;
 
-      /* One flat colour per company, and the text that reads on all of them. */
-      --block-1: #a8412a;
-      --block-2: #235a94;
-      --block-3: #1f6b4e;
-      --block-4: #93355f;
-      --block-5: #54479c;
-      --block-6: #566b1d;
-      --block-foreground: #fbfbf8;
+      /* Neutral in the dark. The logos bring the colour, and only moves are green or red. */
+      --block-1: #1f1f22;
+      --block-2: #1f1f22;
+      --block-3: #1f1f22;
+      --block-4: #1f1f22;
+      --block-5: #1f1f22;
+      --block-6: #1f1f22;
+      --block-foreground: #f6f6f4;
+      --block-up: #63d69c;
+      --block-down: #ff8f80;
     }
   }
 }

@@ -4,7 +4,7 @@ import { chartShape, describeMove, nearestPoint, type Prices, simplify } from '.
 
 const numbers = (path: string) => (path.match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
 
-it('places the first, last, highest and lowest price with room for the marker', () => {
+it('runs from edge to edge, with room above and below the line', () => {
   const shape = chartShape(
     [
       [0, 10],
@@ -15,9 +15,9 @@ it('places the first, last, highest and lowest price with room for the marker', 
     50,
   )
   expect(shape?.points).toEqual([
-    { x: 10, y: 40 },
+    { x: 0, y: 22 },
     { x: 50, y: 10 },
-    { x: 90, y: 25 },
+    { x: 100, y: 16 },
   ])
   expect(chartShape([[0, 1]], 100, 50)).toBeUndefined()
 })
@@ -26,7 +26,7 @@ it('never curves past the highest or lowest price', () => {
   const jumpy: Prices = [3, 9, 9, 1, 8, 2, 2, 7].map((price, i) => [i, price])
   const heights = numbers(chartShape(jumpy, 300, 100)!.line).filter((_, i) => i % 2)
   expect(Math.min(...heights)).toBeGreaterThanOrEqual(10)
-  expect(Math.max(...heights)).toBeLessThanOrEqual(90)
+  expect(Math.max(...heights)).toBeLessThanOrEqual(72)
 })
 
 it('draws a flat price through the middle', () => {

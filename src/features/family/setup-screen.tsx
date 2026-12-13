@@ -50,7 +50,7 @@ function Masthead() {
   return (
     <View className="gap-1.5">
       <View className="h-28 justify-end rounded-3xl bg-block-1 p-4">
-        <Text accessibilityRole="header" className="font-bold text-4xl tracking-tighter text-block-foreground">
+        <Text accessibilityRole="header" className="font-bold text-4xl tracking-tight text-block-foreground">
           Stax Kids
         </Text>
       </View>

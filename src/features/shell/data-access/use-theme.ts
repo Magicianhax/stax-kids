@@ -4,7 +4,9 @@ const TOKENS = [
   'accent',
   'accent-foreground',
   'background',
+  'block-down',
   'block-foreground',
+  'block-up',
   'danger',
   'foreground',
   'muted',
@@ -16,10 +18,12 @@ export function useTheme() {
   const { theme } = useUniwind()
   const values = useCSSVariable(TOKENS.map((token) => `--color-${token}`))
   const blocks = useCSSVariable(BLOCKS)
-  const [accent, onAccent, background, onBlock, danger, foreground, muted] = values.map(String)
+  const [accent, onAccent, background, blockDown, onBlock, blockUp, danger, foreground, muted] = values.map(String)
   return {
     accent,
     background,
+    blockDown,
+    blockUp,
     blocks: blocks.map(String),
     danger,
     foreground,

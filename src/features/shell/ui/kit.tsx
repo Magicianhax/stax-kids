@@ -74,7 +74,7 @@ export function Figure({ children, className }: { children: string; className?: 
   return (
     <Text
       adjustsFontSizeToFit
-      className={cn('font-bold text-6xl tabular-nums tracking-tighter text-foreground', className)}
+      className={cn('font-bold text-6xl tabular-nums tracking-tight text-foreground', className)}
       numberOfLines={1}
     >
       {children}

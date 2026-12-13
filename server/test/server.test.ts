@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { handle } from '../src/app.js'
 import { COMPANIES } from '../src/catalog.js'
-import { thin } from '../src/coingecko.js'
+import { chartMaxAge, thin } from '../src/coingecko.js'
 import { usdToUsdcRaw } from '../src/jupiter.js'
 import { checkPrice } from '../src/price-check.js'
 import { currentMultiplier, readOutcome, toShares } from '../src/solana.js'
@@ -96,9 +96,15 @@ describe('requests', () => {
     const wallet = 'So11111111111111111111111111111111111111112'
     expect((await handle(new Request('http://x/nope'))).status).toBe(404)
     expect((await handle(new Request('http://x/v1/chart?id=dogecoin'))).status).toBe(400)
+    expect((await handle(new Request('http://x/v1/chart?id=apple-xstock&days=2'))).status).toBe(400)
     expect((await post('/v1/quote', { companyId: 'apple-xstock', usd: 5_000, wallet })).status).toBe(400)
     expect((await post('/v1/quote', { companyId: 'apple-xstock', usd: 2, wallet: 'nope' })).status).toBe(400)
   })
+})
+
+it('refreshes a day chart more often than a longer one', () => {
+  expect(chartMaxAge(1)).toBeLessThan(chartMaxAge(7))
+  expect(chartMaxAge(7)).toBe(chartMaxAge(90))
 })
 
 it('keeps chart ends when thinning', () => {

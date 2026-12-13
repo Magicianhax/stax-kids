@@ -1,8 +1,8 @@
 import '../global.css'
 
-import { Lexend_500Medium } from '@expo-google-fonts/lexend/500Medium'
-import { Lexend_700Bold } from '@expo-google-fonts/lexend/700Bold'
-import { Lexend_800ExtraBold } from '@expo-google-fonts/lexend/800ExtraBold'
+import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium'
+import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold'
+import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold'
 import { useFonts } from 'expo-font'
 import * as Notifications from 'expo-notifications'
 import { router, Stack } from 'expo-router'
@@ -16,7 +16,7 @@ import { useTheme } from '@/features/shell/data-access/use-theme'
 void SplashScreen.preventAutoHideAsync()
 
 export default function Layout() {
-  const [loaded, error] = useFonts({ Lexend_500Medium, Lexend_700Bold, Lexend_800ExtraBold })
+  const [loaded, error] = useFonts({ Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold })
   const ready = loaded || error
 
   useEffect(() => {

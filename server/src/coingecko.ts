@@ -46,10 +46,14 @@ export function getMarkets(): Promise<Map<string, Market>> {
   })
 }
 
-const chartCache = createCache<[number, number][]>(60 * 60_000)
+/** Seconds a chart stays fresh. A day moves by the minute, a month does not. */
+export const chartMaxAge = (days: number) => (days === 1 ? 10 * 60 : 60 * 60)
+
+const dayCache = createCache<[number, number][]>(chartMaxAge(1) * 1000)
+const chartCache = createCache<[number, number][]>(chartMaxAge(30) * 1000)
 
 export function getChart(id: string, days: number): Promise<[number, number][]> {
-  return chartCache(`${id}:${days}`, async () => {
+  return (days === 1 ? dayCache : chartCache)(`${id}:${days}`, async () => {
     const { prices } = await request<{ prices: [number, number][] }>(`/coins/${id}/market_chart`, {
       vs_currency: 'usd',
       days: String(days),

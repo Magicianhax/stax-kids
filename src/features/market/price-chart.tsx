@@ -2,16 +2,16 @@ import * as Haptics from 'expo-haptics'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg'
+import Svg, { Circle, Line, Path } from 'react-native-svg'
 
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { chartShape, describeMove, nearestPoint, type Prices, simplify } from './chart-path'
 import { formatMoney } from './money'
 
-const HEIGHT = 168
+const HEIGHT = 184
 /** Enough to show the shape of a month, few enough to stay a calm line. */
-const POINTS = 32
-const STEP = 3
+const POINTS = 22
+const STEP = 2
 
 type PriceChartProps = { currency: string; days: number; name: string; prices: Prices; rate: number }
 
@@ -20,13 +20,13 @@ type PriceChartProps = { currency: string; days: number; name: string; prices: P
  * Drawn to sit on a company's block.
  */
 export function PriceChart({ currency, days, name, prices: all, rate }: PriceChartProps) {
-  const { onBlock } = useTheme()
+  const { blockDown, blockUp, onBlock } = useTheme()
+  const colour = all[all.length - 1][1] < all[0][1] ? blockDown : blockUp
   const prices = simplify(all, POINTS)
   const [width, setWidth] = useState(0)
   const [selected, setSelected] = useState<number>()
   const shape = width ? chartShape(prices, width, HEIGHT) : undefined
-  // The dot rests on the latest price until a finger moves it.
-  const point = shape?.points[selected ?? prices.length - 1]
+  const point = selected === undefined ? undefined : shape?.points[selected]
   const price = selected === undefined ? undefined : prices[selected]
 
   const follow = ({ x }: { x: number }) => {
@@ -48,9 +48,9 @@ export function PriceChart({ currency, days, name, prices: all, rate }: PriceCha
   const reading = price ? `${formatMoney(price[1] * rate, currency)}, ${formatTime(price[0], days)}` : undefined
 
   return (
-    <View className="gap-2">
+    <View>
       {/* Above the line, where a finger never covers it. One height, so nothing moves. */}
-      <View className="h-7 flex-row items-center justify-between">
+      <View className="h-7 flex-row items-center justify-between px-5">
         {price ? (
           <>
             <Text className="font-bold text-lg tabular-nums text-block-foreground">
@@ -65,7 +65,7 @@ export function PriceChart({ currency, days, name, prices: all, rate }: PriceCha
       <GestureDetector gesture={slide}>
         <View
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-          accessibilityLabel={`${name} price over ${days} days`}
+          accessibilityLabel={`${name} price over ${days === 1 ? 'a day' : `${days} days`}`}
           accessibilityRole="adjustable"
           accessibilityValue={{ text: reading ?? describeMove(prices) }}
           onAccessibilityAction={({ nativeEvent }) => {
@@ -78,26 +78,22 @@ export function PriceChart({ currency, days, name, prices: all, rate }: PriceCha
         >
           {shape ? (
             <Svg height={HEIGHT} width={width}>
-              <Defs>
-                <LinearGradient id="fade" x1="0" x2="0" y1="0" y2="1">
-                  <Stop offset="0" stopColor={onBlock} stopOpacity={0.2} />
-                  <Stop offset="1" stopColor={onBlock} stopOpacity={0} />
-                </LinearGradient>
-              </Defs>
-              <Path d={shape.area} fill="url(#fade)" />
-              <Path d={shape.line} fill="none" stroke={onBlock} strokeLinecap="round" strokeWidth={2.5} />
-              {selected !== undefined && point ? (
-                <Line
-                  stroke={onBlock}
-                  strokeOpacity={0.5}
-                  strokeWidth={1}
-                  x1={point.x}
-                  x2={point.x}
-                  y1={0}
-                  y2={HEIGHT}
-                />
+              <Path d={shape.area} fill={colour} fillOpacity={0.12} />
+              <Path d={shape.line} fill="none" stroke={colour} strokeWidth={3} />
+              {point ? (
+                <>
+                  <Line
+                    stroke={onBlock}
+                    strokeOpacity={0.4}
+                    strokeWidth={1}
+                    x1={point.x}
+                    x2={point.x}
+                    y1={0}
+                    y2={HEIGHT}
+                  />
+                  <Circle cx={point.x} cy={point.y} fill={onBlock} r={8} />
+                </>
               ) : null}
-              {point ? <Circle cx={point.x} cy={point.y} fill={onBlock} r={selected === undefined ? 5 : 7} /> : null}
             </Svg>
           ) : null}
         </View>
@@ -106,12 +102,11 @@ export function PriceChart({ currency, days, name, prices: all, rate }: PriceCha
   )
 }
 
-/** A week is short enough for the hour to matter. Longer than that, the day is enough. */
+/** Only as much of the date as the chart needs: the time today, the day and time this week, else the day. */
 function formatTime(time: number, days: number): string {
-  return new Date(time).toLocaleString(
-    undefined,
-    days <= 7
-      ? { hour: 'numeric', minute: '2-digit', weekday: 'short' }
-      : { day: 'numeric', month: 'short', weekday: 'short' },
-  )
+  const clock = { hour: 'numeric', minute: '2-digit' } as const
+  const date = new Date(time)
+  if (days === 1) return date.toLocaleTimeString(undefined, clock)
+  if (days <= 7) return date.toLocaleString(undefined, { ...clock, weekday: 'short' })
+  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', weekday: 'short' })
 }

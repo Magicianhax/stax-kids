@@ -35,20 +35,20 @@ type Point = { x: number; y: number }
 /** A smooth price line, the area under it, and where each price sits on it. */
 export function chartShape(prices: Prices, width: number, height: number) {
   if (prices.length < 2) return undefined
-  // Leaves room for the marker at the very first, last, highest and lowest price.
-  const pad = 10
+  // Edge to edge. Room above for the marker, and below so the lowest price still has some fill.
+  const top = 10
+  const bottom = 28
   const times = prices.map(([time]) => time)
   const values = prices.map(([, value]) => value)
   const [start, end] = [times[0], times[times.length - 1]]
   const [low, high] = [Math.min(...values), Math.max(...values)]
   const points = prices.map(([time, value]) => ({
-    x: pad + ((time - start) / (end - start || 1)) * (width - pad * 2),
+    x: ((time - start) / (end - start || 1)) * width,
     // A price that never moved is drawn through the middle.
-    y: high === low ? height / 2 : pad + (1 - (value - low) / (high - low)) * (height - pad * 2),
+    y: high === low ? height / 2 : top + (1 - (value - low) / (high - low)) * (height - top - bottom),
   }))
   const line = smooth(points)
-  const last = points[points.length - 1]
-  return { area: `${line}L${last.x.toFixed(1)} ${height}L${points[0].x.toFixed(1)} ${height}Z`, line, points }
+  return { area: `${line}L${width} ${height}L0 ${height}Z`, line, points }
 }
 
 /** A curve through every point that never rises above or dips below the prices it joins. */

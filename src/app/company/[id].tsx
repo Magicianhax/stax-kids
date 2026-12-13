@@ -28,16 +28,12 @@ export default function CompanyScreen() {
   return (
     <Screen title={company?.name} titleIcon={<Logo company={company} size={24} />}>
       <View className="gap-3">
-        <View className="gap-4 rounded-3xl p-5" style={{ backgroundColor: colourOf(id) }}>
+        <View className="gap-4 overflow-hidden rounded-3xl pt-5" style={{ backgroundColor: colourOf(id) }}>
           {holding && rate !== undefined ? (
-            <View className="gap-1">
+            <View className="gap-1 px-5">
               <Figure className="text-block-foreground">{formatMoney(holding.valueUsd * rate, currency)}</Figure>
               <View className="flex-row justify-between gap-3">
-                <Change
-                  amount={(holding.valueUsd - holding.paidUsd) * rate}
-                  className="text-block-foreground"
-                  currency={currency}
-                />
+                <Change amount={(holding.valueUsd - holding.paidUsd) * rate} currency={currency} onBlock />
                 {state.practice ? <Body className="text-block-foreground">Practice</Body> : null}
               </View>
             </View>
@@ -67,6 +63,7 @@ export default function CompanyScreen() {
         <Segmented
           onChange={setDays}
           options={[
+            { label: 'Day', value: 1 },
             { label: 'Week', value: 7 },
             { label: 'Month', value: 30 },
             { label: '3 months', value: 90 },

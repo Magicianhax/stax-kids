@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { COMPANIES, findCompany } from './catalog.js'
-import { getChart, getMarkets, getUsdRate, SOL_ID } from './coingecko.js'
+import { chartMaxAge, getChart, getMarkets, getUsdRate, SOL_ID } from './coingecko.js'
 import { AppError } from './errors.js'
 import { execute, getOrder } from './jupiter.js'
 import { checkPrice } from './price-check.js'
@@ -17,7 +17,7 @@ const companiesQuery = z.object({
     .regex(/^[a-z]{3}$/)
     .default('usd'),
 })
-const chartQuery = z.object({ id: companyId, days: z.enum(['7', '30', '90']).default('30').transform(Number) })
+const chartQuery = z.object({ id: companyId, days: z.enum(['1', '7', '30', '90']).default('30').transform(Number) })
 const quoteBody = z.object({ companyId, usd: z.number().min(1).max(100), wallet: address })
 const executeBody = z.object({
   companyId,
@@ -109,11 +109,14 @@ function status(url: URL) {
   return findOutcome(input.signature, input.wallet, findCompany(input.companyId)!.mint)
 }
 
-type Route = { run: (url: URL, request: Request) => Promise<unknown>; cache?: string }
+type Route = { run: (url: URL, request: Request) => Promise<unknown>; cache?: string | ((url: URL) => string) }
 
 const routes: Record<string, Route> = {
   'GET /v1/companies': { run: companies, cache: 'public, s-maxage=120, stale-while-revalidate=60' },
-  'GET /v1/chart': { run: chart, cache: 'public, s-maxage=3600, stale-while-revalidate=3600' },
+  'GET /v1/chart': {
+    run: chart,
+    cache: (url) => `public, s-maxage=${chartMaxAge(Number(url.searchParams.get('days')))}, stale-while-revalidate=600`,
+  },
   'GET /v1/status': { run: status },
   'POST /v1/quote': { run: async (_, request) => quote(await request.json()) },
   'POST /v1/execute': { run: async (_, request) => runExecute(await request.json()) },
@@ -131,7 +134,8 @@ export async function handle(request: Request): Promise<Response> {
   const route = routes[`${request.method} ${path}`]
   if (!route) return json({ error: { code: 'not_found', message: 'Not found' } }, 404)
   try {
-    return json(await route.run(url, request), 200, route.cache)
+    const body = await route.run(url, request)
+    return json(body, 200, typeof route.cache === 'function' ? route.cache(url) : route.cache)
   } catch (error) {
     if (error instanceof AppError) return json({ error: { code: error.code, message: error.message } }, error.status)
     if (error instanceof z.ZodError || error instanceof SyntaxError) {
