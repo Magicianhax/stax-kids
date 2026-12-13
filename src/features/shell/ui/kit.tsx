@@ -172,13 +172,18 @@ export function Button({ children, disabled, icon, loading, onPress, variant = '
   )
 }
 
-export function IconButton(props: { icon: IconName; label: string; onPress: () => void }) {
+type IconButtonProps = { filled?: boolean; icon: IconName; label: string; onPress: () => void }
+
+export function IconButton(props: IconButtonProps) {
   const { foreground } = useTheme()
   return (
     <Pressable
       accessibilityLabel={props.label}
       accessibilityRole="button"
-      className="size-12 items-center justify-center rounded-full active:bg-default"
+      className={cn(
+        'size-12 items-center justify-center rounded-full',
+        props.filled ? 'bg-default active:opacity-80' : 'active:bg-default',
+      )}
       onPress={props.onPress}
     >
       <Ionicons color={foreground} name={props.icon} size={22} />

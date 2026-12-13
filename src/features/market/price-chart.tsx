@@ -2,14 +2,16 @@ import * as Haptics from 'expo-haptics'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
-import Svg, { Circle, Path } from 'react-native-svg'
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg'
 
 import { useTheme } from '@/features/shell/data-access/use-theme'
-import { chartShape, describeMove, nearestPoint, type Prices } from './chart-path'
+import { chartShape, describeMove, nearestPoint, type Prices, simplify } from './chart-path'
 import { formatMoney } from './money'
 
-const HEIGHT = 220
-const STEP = 5
+const HEIGHT = 168
+/** Enough to show the shape of a month, few enough to stay a calm line. */
+const POINTS = 32
+const STEP = 3
 
 type PriceChartProps = { currency: string; days: number; name: string; prices: Prices; rate: number }
 
@@ -17,12 +19,14 @@ type PriceChartProps = { currency: string; days: number; name: string; prices: P
  * Slide a finger along the line to read the price on any day. Let go to see the whole move again.
  * Drawn to sit on a company's block.
  */
-export function PriceChart({ currency, days, name, prices, rate }: PriceChartProps) {
+export function PriceChart({ currency, days, name, prices: all, rate }: PriceChartProps) {
   const { onBlock } = useTheme()
+  const prices = simplify(all, POINTS)
   const [width, setWidth] = useState(0)
   const [selected, setSelected] = useState<number>()
   const shape = width ? chartShape(prices, width, HEIGHT) : undefined
-  const point = selected === undefined ? undefined : shape?.points[selected]
+  // The dot rests on the latest price until a finger moves it.
+  const point = shape?.points[selected ?? prices.length - 1]
   const price = selected === undefined ? undefined : prices[selected]
 
   const follow = ({ x }: { x: number }) => {
@@ -74,17 +78,26 @@ export function PriceChart({ currency, days, name, prices, rate }: PriceChartPro
         >
           {shape ? (
             <Svg height={HEIGHT} width={width}>
-              <Path
-                d={shape.line}
-                fill="none"
-                stroke={onBlock}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={5}
-              />
-              {point ? (
-                <Circle cx={point.x} cy={point.y} fill="#fbfbf8" r={10} stroke={onBlock} strokeWidth={5} />
+              <Defs>
+                <LinearGradient id="fade" x1="0" x2="0" y1="0" y2="1">
+                  <Stop offset="0" stopColor={onBlock} stopOpacity={0.2} />
+                  <Stop offset="1" stopColor={onBlock} stopOpacity={0} />
+                </LinearGradient>
+              </Defs>
+              <Path d={shape.area} fill="url(#fade)" />
+              <Path d={shape.line} fill="none" stroke={onBlock} strokeLinecap="round" strokeWidth={2.5} />
+              {selected !== undefined && point ? (
+                <Line
+                  stroke={onBlock}
+                  strokeOpacity={0.5}
+                  strokeWidth={1}
+                  x1={point.x}
+                  x2={point.x}
+                  y1={0}
+                  y2={HEIGHT}
+                />
               ) : null}
+              {point ? <Circle cx={point.x} cy={point.y} fill={onBlock} r={selected === undefined ? 5 : 7} /> : null}
             </Svg>
           ) : null}
         </View>

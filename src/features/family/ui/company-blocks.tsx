@@ -43,29 +43,29 @@ export function CompanyBlocks({ companies, currency, holdings, rate }: CompanyBl
         const name = company?.name ?? holding.companyId
         const value = formatMoney(holding.valueUsd * rate, currency)
         const move = formatPercent((holding.valueUsd / holding.paidUsd - 1) * 100)
-        const isLarge = block.width > 240 && block.height > 160
+        const isLarge = block.width > 240 && block.height > 120
         const hasRoomForName = block.width > 150
         return (
           <Pressable
             accessibilityLabel={`${name}, ${value}, ${move}`}
             accessibilityRole="button"
-            className="absolute justify-between rounded-[28px] active:opacity-80"
+            className="absolute justify-between rounded-3xl active:opacity-80"
             key={holding.companyId}
             onPress={() => router.push({ pathname: '/company/[id]', params: { id: holding.companyId } })}
             style={{
               backgroundColor: colourOf(holding.companyId),
               height: block.height,
               left: block.x,
-              padding: isLarge ? 20 : 14,
+              padding: isLarge ? 16 : 12,
               top: block.y,
               width: block.width,
             }}
           >
             <View className="flex-row items-center gap-2.5">
-              <Logo company={company} size={isLarge ? 40 : 32} />
+              <Logo company={company} size={isLarge ? 32 : 28} />
               {hasRoomForName ? (
                 <Text
-                  className={`shrink font-semibold text-block-foreground ${isLarge ? 'text-xl' : 'text-base'}`}
+                  className={`shrink font-semibold text-block-foreground ${isLarge ? 'text-lg' : 'text-base'}`}
                   numberOfLines={1}
                 >
                   {name}
@@ -76,13 +76,13 @@ export function CompanyBlocks({ companies, currency, holdings, rate }: CompanyBl
               <Text
                 adjustsFontSizeToFit
                 className={`shrink font-bold tabular-nums tracking-tighter text-block-foreground ${
-                  isLarge ? 'text-7xl' : hasRoomForName ? 'text-4xl' : block.width > 116 ? 'text-3xl' : 'text-2xl'
+                  isLarge ? 'text-5xl' : hasRoomForName ? 'text-3xl' : 'text-2xl'
                 }`}
                 numberOfLines={1}
               >
                 {value}
               </Text>
-              <Text className={`font-semibold tabular-nums text-block-foreground ${isLarge ? 'text-lg' : 'text-sm'}`}>
+              <Text className={`font-semibold tabular-nums text-block-foreground ${isLarge ? 'text-base' : 'text-sm'}`}>
                 {move}
               </Text>
             </View>

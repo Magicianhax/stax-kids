@@ -49,14 +49,14 @@ export function SetupScreen() {
 function Masthead() {
   return (
     <View className="gap-1.5">
-      <View className="h-40 justify-end rounded-[28px] bg-block-1 p-5">
-        <Text accessibilityRole="header" className="font-bold text-5xl tracking-tighter text-block-foreground">
+      <View className="h-28 justify-end rounded-3xl bg-block-1 p-4">
+        <Text accessibilityRole="header" className="font-bold text-4xl tracking-tighter text-block-foreground">
           Stax Kids
         </Text>
       </View>
-      <View className="h-24 flex-row gap-1.5">
-        <View className="flex-[2] rounded-[28px] bg-block-2" />
-        <View className="flex-1 rounded-[28px] bg-block-3" />
+      <View className="h-16 flex-row gap-1.5">
+        <View className="flex-[2] rounded-3xl bg-block-2" />
+        <View className="flex-1 rounded-3xl bg-block-3" />
       </View>
     </View>
   )

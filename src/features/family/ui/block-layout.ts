@@ -2,14 +2,14 @@ export type Block = { x: number; y: number; width: number; height: number }
 
 /** No block gets smaller than this, so its logo and value always fit. */
 const MIN_WIDTH = 100
-const MIN_HEIGHT = 112
+const MIN_HEIGHT = 104
 const GAP = 6
 
 /** More companies need more room, so the stack grows down the page instead of shrinking its blocks. */
 function stackHeight(count: number): number {
-  if (count <= 1) return 220
-  if (count === 2) return 320
-  return 430 + Math.max(0, Math.ceil((count - 4) / 2)) * 120
+  if (count <= 1) return 136
+  if (count === 2) return 212
+  return 272 + Math.max(0, Math.ceil((count - 4) / 2)) * 80
 }
 
 /** Shares of the whole, with tiny ones lifted to `min` and the others giving up that room evenly. */

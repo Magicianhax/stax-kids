@@ -1,6 +1,5 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { router } from 'expo-router'
-import { ActivityIndicator, Pressable, Text, View } from 'react-native'
+import { ActivityIndicator, Text, View } from 'react-native'
 
 import { formatMoney } from '@/features/market/money'
 import { Attribution, Logo } from '@/features/market/ui'
@@ -33,11 +32,11 @@ export function HomeScreen({ child }: { child: Child }) {
   return (
     <Screen
       header={
-        <View className="h-16 w-full max-w-[560px] flex-row items-center justify-between self-center pl-5 pr-2">
+        <View className="h-16 w-full max-w-[560px] flex-row items-center justify-between self-center pl-5 pr-4">
           <Text accessibilityRole="header" className="shrink font-semibold text-xl text-foreground" numberOfLines={1}>
             {child.name}
           </Text>
-          <IconButton icon="lock-closed-outline" label="Parents" onPress={() => router.push('/parent')} />
+          <IconButton filled icon="people" label="Parents" onPress={() => router.push('/parent')} />
         </View>
       }
     >
@@ -73,13 +72,18 @@ export function HomeScreen({ child }: { child: Child }) {
         <ActivityIndicator className="self-start p-4" color={foreground} />
       )}
 
-      <Section title={holdings.length && todo.length ? 'Make them bigger' : 'Chores'}>
+      <Section title="Chores">
         {todo.length ? (
-          <View className="flex-row flex-wrap gap-2">
+          <List>
             {todo.map((chore) => (
-              <ChoreBlock chore={chore} currency={currency} key={chore.id} />
+              <Row
+                key={chore.id}
+                onPress={() => router.push({ pathname: '/chore/[id]', params: { id: chore.id } })}
+                title={chore.title}
+                trailing={<Amount>{formatMoney(chore.amount, currency)}</Amount>}
+              />
             ))}
-          </View>
+          </List>
         ) : null}
         {waiting.length ? (
           <List>
@@ -106,31 +110,11 @@ export function HomeScreen({ child }: { child: Child }) {
   )
 }
 
-function ChoreBlock({ chore, currency }: { chore: Chore; currency: string }) {
-  const { foreground } = useTheme()
-  const amount = formatMoney(chore.amount, currency)
+/** What a chore pays, as something to go and get. */
+function Amount({ children }: { children: string }) {
   return (
-    <Pressable
-      accessibilityLabel={`${chore.title}, ${amount}`}
-      accessibilityRole="button"
-      className="min-h-36 grow basis-[46%] justify-between gap-3 rounded-[28px] bg-foreground p-4 active:opacity-80"
-      onPress={() => router.push({ pathname: '/chore/[id]', params: { id: chore.id } })}
-    >
-      <Text className="font-semibold text-base text-background" numberOfLines={2}>
-        {chore.title}
-      </Text>
-      <View className="flex-row items-center justify-between gap-2">
-        <Text
-          adjustsFontSizeToFit
-          className="shrink font-bold text-2xl tabular-nums tracking-tight text-background"
-          numberOfLines={1}
-        >
-          {amount}
-        </Text>
-        <View className="size-11 items-center justify-center rounded-full bg-background">
-          <Ionicons color={foreground} name="camera" size={20} />
-        </View>
-      </View>
-    </Pressable>
+    <View className="rounded-full bg-accent px-3 py-1.5">
+      <Text className="font-semibold text-sm tabular-nums text-accent-foreground">{children}</Text>
+    </View>
   )
 }

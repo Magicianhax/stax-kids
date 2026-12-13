@@ -14,15 +14,14 @@
 }
 
 /* Static, because code picks these by number. Without it the ones no class mentions are left out. */
-@theme static {
-  /* Flat company colours. Dark text reads on every one of them, in light and dark mode. */
-  --color-block-1: #ff8f6b;
-  --color-block-2: #86c5ff;
-  --color-block-3: #8fdcb4;
-  --color-block-4: #ffa8c9;
-  --color-block-5: #c3b5fd;
-  --color-block-6: #cbe26a;
-  --color-block-foreground: #131b2b;
+@theme inline static {
+  --color-block-1: var(--block-1);
+  --color-block-2: var(--block-2);
+  --color-block-3: var(--block-3);
+  --color-block-4: var(--block-4);
+  --color-block-5: var(--block-5);
+  --color-block-6: var(--block-6);
+  --color-block-foreground: var(--block-foreground);
 }
 
 @layer theme {
@@ -41,6 +40,15 @@
       --border: #dfe1d8;
       --field-background: #f0f1ea;
       --field-foreground: #131b2b;
+
+      /* One flat colour per company, and the text that reads on all of them. */
+      --block-1: #ff8f6b;
+      --block-2: #86c5ff;
+      --block-3: #8fdcb4;
+      --block-4: #ffa8c9;
+      --block-5: #c3b5fd;
+      --block-6: #cbe26a;
+      --block-foreground: #131b2b;
     }
 
     @variant dark {
@@ -57,6 +65,15 @@
       --border: #2a3549;
       --field-background: #1b2434;
       --field-foreground: #fbfbf8;
+
+      /* One flat colour per company, and the text that reads on all of them. */
+      --block-1: #a8412a;
+      --block-2: #235a94;
+      --block-3: #1f6b4e;
+      --block-4: #93355f;
+      --block-5: #54479c;
+      --block-6: #566b1d;
+      --block-foreground: #fbfbf8;
     }
   }
 }

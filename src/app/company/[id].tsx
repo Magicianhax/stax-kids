@@ -28,7 +28,7 @@ export default function CompanyScreen() {
   return (
     <Screen title={company?.name} titleIcon={<Logo company={company} size={24} />}>
       <View className="gap-3">
-        <View className="gap-5 rounded-[32px] p-5" style={{ backgroundColor: colourOf(id) }}>
+        <View className="gap-4 rounded-3xl p-5" style={{ backgroundColor: colourOf(id) }}>
           {holding && rate !== undefined ? (
             <View className="gap-1">
               <Figure className="text-block-foreground">{formatMoney(holding.valueUsd * rate, currency)}</Figure>
@@ -53,7 +53,7 @@ export default function CompanyScreen() {
             />
           ) : (
             // As tall as the chart, so the page does not jump when it arrives.
-            <View className="h-64 items-center justify-center">
+            <View className="h-54 items-center justify-center">
               {chart.error ? (
                 <Button icon="refresh" loading={chart.isFetching} onPress={() => void chart.refetch()}>
                   Load the chart

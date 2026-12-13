@@ -29,7 +29,7 @@ describe('blocks', () => {
         expect(blocks).toHaveLength(values.length)
         blocks.forEach((block, i) => {
           expect(block.width).toBeGreaterThan(90)
-          expect(block.height).toBeGreaterThan(100)
+          expect(block.height).toBeGreaterThan(92)
           expect(block.x + block.width).toBeLessThanOrEqual(width + 0.5)
           expect(block.y + block.height).toBeLessThanOrEqual(height + 0.5)
           for (const other of blocks.slice(i + 1)) expect(overlap(block, other)).toBe(false)
