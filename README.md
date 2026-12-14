@@ -8,9 +8,17 @@ Children do chores and get paid in small pieces of companies they know. A native
 4. On payday, the parent signs once. Every approved chore becomes a real tokenized stock in the family wallet.
 5. The child sees what they earned and what it is worth today, up or down.
 
-| Add a chore                                          | Home                                                      | A company                                       | Profile                                           |
-| ---------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------- |
-| ![Adding a chore that pays $2](docs/add-a-chore.png) | ![A child's savings, goal and Apple block](docs/home.png) | ![Apple's price over a month](docs/company.png) | ![Character, streak and badges](docs/profile.png) |
+<p align="center">
+  <img src="docs/payday.gif" alt="A real $2 payday: the price check, one approval in the wallet, and Nvidia arrives" width="260">
+</p>
+
+| Savings                                                                                        | A parent adds a chore                                                                 | The child picks a company                                                               | The parent approves                                                              |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| <img src="docs/1-savings.png" alt="A child owns small pieces of Nvidia and Apple" width="200"> | <img src="docs/2-new-chore.png" alt="A $2 chore to take out the rubbish" width="200"> | <img src="docs/3-pick-company.png" alt="Thirteen companies to choose from" width="200"> | <img src="docs/4-approve.png" alt="The photo of the finished chore" width="200"> |
+
+| Payday                                                                                            | Paid                                                                             | Prices over time                                                                         | Character, streak and badges                                       |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| <img src="docs/5-payday.png" alt="What the $2 is worth when it arrives, and the fee" width="200"> | <img src="docs/6-celebrate.png" alt="Two dollars of Nvidia arrived" width="200"> | <img src="docs/7-chart.png" alt="Nvidia over a day, with one moment picked" width="200"> | <img src="docs/8-profile.png" alt="The child profile" width="200"> |
 
 Children also pick a character, set a savings goal, keep a streak going and earn badges.
 
@@ -18,7 +26,7 @@ Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-ta
 
 ## Try it
 
-Install the APK from this repository's Releases page. The app starts in **Practice**: prices are real, no money moves, and
+Install the APK from [Releases](https://github.com/Magicianhax/stax-kids/releases/latest). The app starts in **Practice**: prices are real, no money moves, and
 payday asks your wallet to sign a message. It works with [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases)
 and an empty account.
 
