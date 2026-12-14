@@ -55,13 +55,30 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: gradle
+      # Our own key. Forks and pull requests do not have it, and get a build signed for testing only.
+      - name: Get the signing key
+        env:
+          KEYSTORE: ${{ secrets.STAX_KEYSTORE }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/stax-kids.keystore"
+            echo "STAX_KEYSTORE_PATH=$RUNNER_TEMP/stax-kids.keystore" >> "$GITHUB_ENV"
+          fi
       - run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
         working-directory: android
+        env:
+          STAX_KEYSTORE_PASSWORD: ${{ secrets.STAX_KEYSTORE_PASSWORD }}
       - run: cp android/app/build/outputs/apk/release/app-release.apk stax-kids.apk
       - uses: actions/upload-artifact@v4
         with:
           name: stax-kids-apk
           path: stax-kids.apk
+      - name: Refuse to publish a build signed with the debug key
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          signer=$("$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/apksigner" verify --print-certs stax-kids.apk)
+          echo "$signer"
+          if [ -z "$signer" ] || echo "$signer" | grep -q "Android Debug"; then exit 1; fi
       - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/v')
         run: gh release create "$GITHUB_REF_NAME" stax-kids.apk --generate-notes

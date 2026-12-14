@@ -6,6 +6,7 @@ import { AppError } from './errors.js'
 import { limitWrites, readFamily, removeFamily, writeFamily } from './families.js'
 import { execute, getOrder } from './jupiter.js'
 import { checkPrice } from './price-check.js'
+import { canBuyFrom, requireRegion } from './region.js'
 import { findOutcome, getMultipliers, getOutcome } from './solana.js'
 
 const address = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/)
@@ -150,7 +151,14 @@ const routes: Record<string, Route> = {
   'GET /v1/family': { run: loadFamily },
   'PUT /v1/family': { run: saveFamily },
   'DELETE /v1/family': { run: forgetFamily },
-  'POST /v1/quote': { run: async (_, request) => quote(await request.json()) },
+  'GET /v1/region': { run: async (_, request) => ({ canBuy: canBuyFrom(request.headers) }) },
+  // Only the quote is blocked. A purchase that is already signed has to be able to finish.
+  'POST /v1/quote': {
+    run: async (_, request) => {
+      requireRegion(request.headers)
+      return quote(await request.json())
+    },
+  },
   'POST /v1/execute': { run: async (_, request) => runExecute(await request.json()) },
 }
 

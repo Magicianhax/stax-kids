@@ -6,6 +6,7 @@ import { chartMaxAge, thin } from '../src/coingecko.js'
 import { limitWrites, strongVersion } from '../src/families.js'
 import { usdToUsdcRaw } from '../src/jupiter.js'
 import { checkPrice } from '../src/price-check.js'
+import { canBuyFrom } from '../src/region.js'
 import { currentMultiplier, findOutcome, readOutcome, toShares } from '../src/solana.js'
 
 const netflixSplit = { multiplier: '1', newMultiplier: '10', newMultiplierEffectiveTimestamp: 1_763_337_300 }
@@ -164,6 +165,28 @@ describe('finding a purchase again', () => {
       {},
     )
     await expect(find()).rejects.toThrow('too many')
+  })
+})
+
+describe('regions', () => {
+  const from = (country?: string, region = '') =>
+    canBuyFrom(
+      new Headers(country ? { 'x-vercel-ip-country': country, 'x-vercel-ip-country-region': region } : undefined),
+    )
+
+  it('blocks the countries where the issuer does not sell', async () => {
+    for (const country of ['US', 'PR', 'GB', 'CA', 'AU', 'NG', 'PH', 'RU', 'IR']) expect(from(country)).toBe(false)
+    for (const country of ['PK', 'DE', 'SG', 'BR', undefined]) expect(from(country)).toBe(true)
+    expect(from('UA', '30')).toBe(true)
+    expect(from('UA', '43')).toBe(false)
+  })
+
+  it('refuses a quote before asking anyone for a price', async () => {
+    const response = await handle(
+      new Request('http://x/v1/quote', { body: '{}', headers: { 'x-vercel-ip-country': 'US' }, method: 'POST' }),
+    )
+    expect(response.status).toBe(451)
+    expect((await response.json()).error.code).toBe('region')
   })
 })
 

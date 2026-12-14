@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { Text, View } from 'react-native'
 
 import { CURRENCIES } from '@/features/market/money'
-import { Button, Dropdown, Screen, Section } from '@/features/shell/ui/kit'
+import { askForRealMoney } from '@/features/payday/real-money'
+import { Button, Dropdown, Screen, Section, Segmented } from '@/features/shell/ui/kit'
 import { family } from './family-store'
 import { NameField } from './ui/fields'
 
@@ -16,9 +17,17 @@ function localCurrency(): string {
 export function SetupScreen() {
   const [name, setName] = useState('')
   const [currency, setCurrency] = useState(localCurrency)
+  /** Nothing is picked for a parent, because one of the two spends their money. */
+  const [mode, setMode] = useState<'practice' | 'real'>()
+  const ready = Boolean(name.trim() && mode)
+
+  async function pick(next: 'practice' | 'real') {
+    if (next === 'practice' || (await askForRealMoney())) setMode(next)
+    else setMode('practice')
+  }
 
   function start() {
-    family.setUp(name.trim(), currency)
+    family.setUp(name.trim(), currency, mode !== 'real')
     router.push('/parent')
   }
 
@@ -26,7 +35,7 @@ export function SetupScreen() {
     <Screen
       footer={
         <View className="gap-2">
-          <Button disabled={!name.trim()} onPress={start}>
+          <Button disabled={!ready} onPress={start}>
             Start
           </Button>
           <Button onPress={() => router.push('/restore')} variant="quiet">
@@ -37,13 +46,23 @@ export function SetupScreen() {
       header={<View className="h-4" />}
     >
       <Masthead />
-      <NameField onChange={setName} onSubmit={() => name.trim() && start()} value={name} />
+      <NameField onChange={setName} onSubmit={() => ready && start()} value={name} />
       <Section title="Pay chores in">
         <Dropdown
           label="Pay chores in"
           onChange={setCurrency}
           options={Object.entries(CURRENCIES).map(([value, label]) => ({ label, value }))}
           value={currency}
+        />
+      </Section>
+      <Section title="Paydays">
+        <Segmented
+          onChange={(next) => void pick(next)}
+          options={[
+            { label: 'Real money', value: 'real' },
+            { label: 'Practice', value: 'practice' },
+          ]}
+          value={mode}
         />
       </Section>
     </Screen>

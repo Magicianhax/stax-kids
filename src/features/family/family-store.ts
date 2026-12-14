@@ -56,8 +56,10 @@ export const family = {
     photos.forEach((uri) => kept.has(uri) || deletePhoto(uri))
   },
 
-  setUp(name: string, currency: string) {
-    update((current) => rules.addChild({ ...current, currency }, { id: randomUUID(), name, ...defaultLook(0) }))
+  setUp(name: string, currency: string, practice: boolean) {
+    update((current) =>
+      rules.addChild({ ...current, currency, practice }, { id: randomUUID(), name, ...defaultLook(0) }),
+    )
   },
   addChild(name: string) {
     update((current) => rules.addChild(current, { id: randomUUID(), name, ...defaultLook(current.children.length) }))

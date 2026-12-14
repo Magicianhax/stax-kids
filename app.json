@@ -1,6 +1,7 @@
 {
   "expo": {
     "android": {
+      "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#0b0b0c",
         "backgroundImage": "./assets/images/android-icon-background.png",
@@ -9,7 +10,8 @@
       },
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW", "android.permission.RECORD_AUDIO"],
       "package": "best.stax.kids",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 2
     },
     "experiments": {
       "reactCompiler": true,
@@ -19,6 +21,7 @@
     "name": "Stax Kids",
     "orientation": "portrait",
     "plugins": [
+      "./plugins/with-release-signing",
       [
         "expo-dev-client",
         {
@@ -64,6 +67,6 @@
       "favicon": "./assets/images/favicon.png",
       "output": "single"
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
   }
 }

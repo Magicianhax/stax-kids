@@ -65,6 +65,7 @@ export const api = {
   companies: (currency: string) => request<CompaniesResponse>(`/v1/companies?${query({ currency })}`),
   chart: (id: string, days: number) =>
     request<{ prices: [number, number][] }>(`/v1/chart?${query({ id, days: String(days) })}`),
+  region: () => request<{ canBuy: boolean }>('/v1/region'),
   quote: (input: { companyId: string; usd: number; wallet: string }) => request<Quote>('/v1/quote', input),
   execute: (input: { companyId: string; wallet: string; requestId: string; signedTransaction: string }) =>
     request<Outcome>('/v1/execute', input),
