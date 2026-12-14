@@ -8,6 +8,10 @@ Children do chores and get paid in small pieces of companies they know. A native
 4. On payday, the parent signs once. Every approved chore becomes a real tokenized stock in the family wallet.
 5. The child sees what they earned and what it is worth today, up or down.
 
+| Add a chore                                          | Home                                                      | A company                                       | Profile                                           |
+| ---------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------- |
+| ![Adding a chore that pays $2](docs/add-a-chore.png) | ![A child's savings, goal and Apple block](docs/home.png) | ![Apple's price over a month](docs/company.png) | ![Character, streak and badges](docs/profile.png) |
+
 Children also pick a character, set a savings goal, keep a streak going and earn badges.
 
 Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail), Seeker Mobile Apps track.
