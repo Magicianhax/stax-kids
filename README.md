@@ -2,6 +2,8 @@
 
 Children do chores and get paid in small pieces of companies they know. A native Android app for Solana Seeker.
 
+**[Watch the demo](https://youtu.be/9YdJm-dZ-l4)** (2 minutes)
+
 1. A parent adds a chore and what it pays, in their own currency.
 2. The child picks a company, does the chore and takes a photo.
 3. The parent approves it.
