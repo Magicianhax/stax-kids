@@ -50,12 +50,18 @@ so its multiplier is 10, and an app that ignores it shows a tenth of the real va
 - **Jupiter** builds and sends each USDC to xStock swap ([`jupiter.ts`](server/src/jupiter.ts)).
 - **No double payments.** Each signed purchase is saved on the phone before it is sent. If the app closes or the
   connection drops, the app looks the purchase up on Solana before its chores can be paid again.
+- **The wallet is the account.** A parent can save the family by signing one free message. The same wallet brings it back on
+  a new phone, with no email or password ([`vault.ts`](src/features/backup/vault.ts)).
 - **Seeker**: Settings shows the wallet's `.skr` name and whether it holds the Seeker Genesis Token.
 
 ## Children's privacy
 
-The app asks for a nickname and nothing else. Chores and photos stay on the phone, and a photo is deleted as soon as a
+The app asks for a nickname and nothing else. Photos never leave the phone, and a photo is deleted as soon as a
 parent approves the chore or sends it back. The parent owns the wallet and everything in it.
+
+Everything else stays on the phone too, unless a parent chooses to save the family. Then the phone locks it before sending,
+with a key made from the wallet's signature. The server stores data it cannot read, under a name that does not reveal the
+wallet. A parent can delete the saved copy in Settings.
 
 ## Run it
 
