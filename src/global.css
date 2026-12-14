@@ -26,6 +26,7 @@
   --color-block-down: var(--block-down);
   --color-up: var(--up);
   --color-down: var(--down);
+  --color-streak: var(--streak);
 }
 
 /* Characters, badges and confetti. Bright in both modes. */
@@ -57,6 +58,7 @@
       --field-foreground: #141416;
       --up: #17714a;
       --down: #b3382a;
+      --streak: #c2410c;
 
       /* One flat colour per company. Moves stay in the text colour, which reads on all of them. */
       --block-1: #ff8f6b;
@@ -86,6 +88,7 @@
       --field-foreground: #f6f6f4;
       --up: #63d69c;
       --down: #ff8f80;
+      --streak: #ff8f6b;
 
       /* Neutral in the dark. The logos bring the colour, and only moves are green or red. */
       --block-1: #1f1f22;

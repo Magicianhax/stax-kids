@@ -45,7 +45,7 @@ export function HomeScreen({ child }: { child: Child }) {
       header={
         <View className="h-16 w-full max-w-[560px] flex-row items-center justify-between gap-3 self-center px-4">
           <Press
-            accessibilityLabel={`${child.name}, profile`}
+            accessibilityLabel={`${child.name}, profile${streak > 1 ? `, ${streak} days in a row` : ''}`}
             accessibilityRole="button"
             className="h-12 flex-row items-center gap-2.5 rounded-full bg-default pl-1 pr-4"
             onPress={() => router.push('/profile')}
@@ -56,13 +56,9 @@ export function HomeScreen({ child }: { child: Child }) {
               {child.name}
             </Text>
             {streak > 1 ? (
-              <View
-                accessibilityLabel={`${streak} days in a row`}
-                accessible
-                className="flex-row items-center gap-0.5 rounded-full bg-look-1 py-1 pl-1.5 pr-2.5"
-              >
-                <Icon className="text-look-foreground" name="fire" size={18} />
-                <Text className="font-semibold text-sm tabular-nums text-look-foreground">{streak}</Text>
+              <View className="flex-row items-center gap-0.5">
+                <Icon className="text-streak" name="fire" size={22} />
+                <Text className="font-semibold text-lg tabular-nums text-foreground">{streak}</Text>
               </View>
             ) : null}
           </Press>
