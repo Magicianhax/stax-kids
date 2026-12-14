@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics'
 import type { ReactNode } from 'react'
-import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native'
+import { Keyboard, Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native'
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
 
 type PressProps = Omit<PressableProps, 'children' | 'style'> & {
@@ -12,7 +12,7 @@ type PressProps = Omit<PressableProps, 'children' | 'style'> & {
 }
 
 /** Something to press that gives a little under the finger, with a tick from the phone. */
-export function Press({ children, className, onPressIn, style, tint, ...props }: PressProps) {
+export function Press({ children, className, onPress, onPressIn, style, tint, ...props }: PressProps) {
   const still = useReducedMotion()
   const scale = useSharedValue(1)
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }))
@@ -21,6 +21,10 @@ export function Press({ children, className, onPressIn, style, tint, ...props }:
       <Pressable
         className={className}
         style={tint}
+        onPress={(event) => {
+          Keyboard.dismiss()
+          onPress?.(event)
+        }}
         onPressIn={(event) => {
           if (!still) scale.set(withTiming(0.97, { duration: 90 }))
           void Haptics.selectionAsync()

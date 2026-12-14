@@ -2,7 +2,16 @@ import { router } from 'expo-router'
 import { Select } from 'heroui-native/select'
 import { cn } from 'heroui-native/utils'
 import { Children, Fragment, type PropsWithChildren, type ReactNode } from 'react'
-import { ActivityIndicator, Pressable, ScrollView, Text, type TextProps, View } from 'react-native'
+import {
+  ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  Text,
+  type TextProps,
+  View,
+} from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useTheme } from '@/features/shell/data-access/use-theme'
@@ -23,7 +32,8 @@ type ScreenProps = PropsWithChildren<{
 export function Screen({ children, footer, header, right, title, titleIcon }: ScreenProps) {
   const insets = useSafeAreaInsets()
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+    // The app draws behind the keyboard, so without this it would cover the footer.
+    <KeyboardAvoidingView behavior="padding" className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       {header ?? (
         <View className="h-14 flex-row items-center px-2">
           <IconButton icon="chevron-left" label="Back" onPress={() => router.back()} />
@@ -48,7 +58,7 @@ export function Screen({ children, footer, header, right, title, titleIcon }: Sc
           {footer}
         </View>
       ) : null}
-    </View>
+    </KeyboardAvoidingView>
   )
 }
 
@@ -233,7 +243,10 @@ export function Choice<T extends string | number>({ onChange, options, value }: 
               selected ? 'bg-accent' : 'bg-default',
             )}
             key={option.value}
-            onPress={() => onChange(option.value)}
+            onPress={() => {
+              Keyboard.dismiss()
+              onChange(option.value)
+            }}
           >
             <Text className={cn('font-semibold text-sm', selected ? 'text-accent-foreground' : 'text-foreground')}>
               {option.label}
