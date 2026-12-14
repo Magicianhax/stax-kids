@@ -16,13 +16,9 @@ Powered by [Coingecko API](https://www.coingecko.com/en/api/?utm_source=stax-kid
   <img src="docs/payday.gif" alt="A real $2 payday: the price check, one approval in the wallet, and Nvidia arrives" width="260">
 </p>
 
-| Savings                                                                                        | A parent adds a chore                                                                 | The child picks a company                                                               | The parent approves                                                              |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| <img src="docs/1-savings.png" alt="A child owns small pieces of Nvidia and Apple" width="200"> | <img src="docs/2-new-chore.png" alt="A $2 chore to take out the rubbish" width="200"> | <img src="docs/3-pick-company.png" alt="Thirteen companies to choose from" width="200"> | <img src="docs/4-approve.png" alt="The photo of the finished chore" width="200"> |
+![A parent adds a $2 chore, the child picks Nvidia, the parent approves the photo, and payday shows the price and the fee](docs/chore-to-payday.png)
 
-| Payday                                                                                            | Paid                                                                             | Prices over time                                                                         | Character, streak and badges                                       |
-| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| <img src="docs/5-payday.png" alt="What the $2 is worth when it arrives, and the fee" width="200"> | <img src="docs/6-celebrate.png" alt="Two dollars of Nvidia arrived" width="200"> | <img src="docs/7-chart.png" alt="Nvidia over a day, with one moment picked" width="200"> | <img src="docs/8-profile.png" alt="The child profile" width="200"> |
+![Two dollars of Nvidia arrive, the savings in Nvidia and Apple, a price chart, and the child profile with a streak and badges](docs/savings.png)
 
 Children also pick a character, set a savings goal, keep a streak going and earn badges.
 
