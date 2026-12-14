@@ -26,12 +26,19 @@ Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-ta
 
 ## Try it
 
-Install the APK from [Releases](https://github.com/Magicianhax/stax-kids/releases/latest). The app starts in **Practice**: prices are real, no money moves, and
-payday asks your wallet to sign a message. It works with [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases)
-and an empty account.
+Install the APK from [Releases](https://github.com/Magicianhax/stax-kids/releases/latest). The first screen asks for
+**Real money** or **Practice**.
 
-Real paydays are turned on in Settings and spend USDC on Solana mainnet. Tokenized stocks are not available to people in
-the US, the UK, Canada, Australia and some other countries.
+- **Practice**: prices are real, no money moves, and payday asks your wallet to sign a message. It works with
+  [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases) and an empty account.
+- **Real money**: paydays spend USDC on Solana mainnet. Purchases are refused in the countries where the issuer does not
+  sell, such as the US, the UK, Canada and Australia ([`region.ts`](server/src/region.ts)).
+
+## Ready for the dApp Store
+
+The APK is signed with its own release key, and the icon, banner, screenshots and text are in [`store/`](store/listing.md).
+[Privacy](https://kids.stax.best/privacy) and [terms](https://kids.stax.best/terms) are online. The release key is never in
+this repository: [`with-release-signing.js`](plugins/with-release-signing.js) reads it from the environment.
 
 ## How Coingecko API is used
 
