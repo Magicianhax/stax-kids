@@ -16,12 +16,15 @@ type Store = {
   remove: (path: string) => Promise<void>
 }
 
+/** A compressed read marks the same version as weak, and a weak one never matches when writing. */
+export const strongVersion = (etag: string) => etag.replace(/^W\//, '')
+
 const blobs: Store = {
   async read(path) {
     // Without the cache, because an old copy could bring back a chore that is already paid.
     const result = await get(path, { access: 'private', useCache: false })
     if (!result?.stream) return undefined
-    return { data: await new Response(result.stream).text(), version: result.blob.etag }
+    return { data: await new Response(result.stream).text(), version: strongVersion(result.blob.etag) }
   },
   async write(path, data, version) {
     try {
@@ -68,7 +71,7 @@ export const readFamily = (id: string) => store.read(pathOf(id))
 export const removeFamily = (id: string) => store.remove(pathOf(id))
 
 export async function writeFamily(id: string, data: string, version: string | undefined): Promise<string> {
-  const next = await store.write(pathOf(id), data, version)
+  const next = await store.write(pathOf(id), data, version && strongVersion(version))
   if (!next) throw new AppError('conflict', 'This family was changed on another phone.', 409)
   return next
 }

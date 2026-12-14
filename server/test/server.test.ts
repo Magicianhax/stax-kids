@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { handle } from '../src/app.js'
 import { COMPANIES } from '../src/catalog.js'
 import { chartMaxAge, thin } from '../src/coingecko.js'
-import { limitWrites } from '../src/families.js'
+import { limitWrites, strongVersion } from '../src/families.js'
 import { usdToUsdcRaw } from '../src/jupiter.js'
 import { checkPrice } from '../src/price-check.js'
 import { currentMultiplier, findOutcome, readOutcome, toShares } from '../src/solana.js'
@@ -190,6 +190,13 @@ describe('saved families', () => {
     expect((await call('GET', undefined, 'b'.repeat(64))).body).toEqual({ saved: null })
     await call('DELETE')
     expect((await call('GET')).body).toEqual({ saved: null })
+  })
+
+  it('writes on top of a version that was read compressed', async () => {
+    const secret = 'c'.repeat(64)
+    const { version } = (await call('PUT', { data: 'b25l' }, secret)).body
+    expect(strongVersion(`W/${version}`)).toBe(version)
+    expect((await call('PUT', { data: 'dHdv', version: `W/${version}` }, secret)).status).toBe(200)
   })
 
   it('needs a whole secret and real data', async () => {
