@@ -11,7 +11,7 @@
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW", "android.permission.RECORD_AUDIO"],
       "package": "best.stax.kids",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 2
+      "versionCode": 3
     },
     "experiments": {
       "reactCompiler": true,
@@ -67,6 +67,6 @@
       "favicon": "./assets/images/favicon.png",
       "output": "single"
     },
-    "version": "1.1.0"
+    "version": "1.1.1"
   }
 }
