@@ -161,6 +161,8 @@ export function Button({ children, disabled, icon, loading, onPress, variant = '
   const isDisabled = disabled || loading
   return (
     <Press
+      // Without a label of its own, Android keeps reading out "busy" after the loading ends.
+      accessibilityLabel={children}
       accessibilityRole="button"
       accessibilityState={{ busy: loading, disabled: isDisabled }}
       className={cn(
