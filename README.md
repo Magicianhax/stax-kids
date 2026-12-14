@@ -2,7 +2,9 @@
 
 Children do chores and get paid in small pieces of companies they know. A native Android app for Solana Seeker.
 
-**[Watch the demo](https://youtu.be/9YdJm-dZ-l4)** (2 minutes)
+**[kids.stax.best](https://kids.stax.best)** | **[Watch the demo](https://youtu.be/9YdJm-dZ-l4)** (2 minutes)
+
+Powered by [Coingecko API](https://www.coingecko.com/en/api/?utm_source=stax-kids&utm_medium=referral). Price data by [Coingecko](https://www.coingecko.com?utm_source=stax-kids&utm_medium=referral).
 
 1. A parent adds a chore and what it pays, in their own currency.
 2. The child picks a company, does the chore and takes a photo.
