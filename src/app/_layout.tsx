@@ -10,6 +10,8 @@ import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
 
 import { AppProviders } from '@/features/core/data-access/app-providers'
+import { useAutoSave } from '@/features/backup/use-backup'
+import { useNews } from '@/features/family/ui/use-news'
 import { useSettlePurchases } from '@/features/payday/use-payday'
 import { restoreAppearance } from '@/features/shell/data-access/appearance'
 import { useTheme } from '@/features/shell/data-access/use-theme'
@@ -36,6 +38,8 @@ export default function Layout() {
 function Screens() {
   const { background } = useTheme()
   useSettlePurchases()
+  useAutoSave()
+  useNews()
 
   useEffect(() => {
     const subscription = Notifications.addNotificationResponseReceivedListener(({ notification }) => {

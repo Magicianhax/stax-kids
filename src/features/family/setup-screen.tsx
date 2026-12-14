@@ -25,9 +25,14 @@ export function SetupScreen() {
   return (
     <Screen
       footer={
-        <Button disabled={!name.trim()} onPress={start}>
-          Start
-        </Button>
+        <View className="gap-2">
+          <Button disabled={!name.trim()} onPress={start}>
+            Start
+          </Button>
+          <Button onPress={() => router.push('/restore')} variant="quiet">
+            I have a saved family
+          </Button>
+        </View>
       }
       header={<View className="h-4" />}
     >

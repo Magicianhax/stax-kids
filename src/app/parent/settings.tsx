@@ -2,6 +2,7 @@ import type { Address } from '@solana/kit'
 import { useState } from 'react'
 import { Alert } from 'react-native'
 
+import { BackupSection } from '@/features/backup/backup-section'
 import { family, useFamily } from '@/features/family/family-store'
 import { Avatar } from '@/features/family/ui/avatar'
 import { NameField } from '@/features/family/ui/fields'
@@ -68,6 +69,8 @@ export default function SettingsScreen() {
           <ConnectWallet />
         )}
       </Section>
+
+      <BackupSection />
 
       <Section title="Children">
         <List>

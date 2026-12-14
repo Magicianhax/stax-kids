@@ -16,12 +16,27 @@ function load(): rules.Family {
 
 const $family = atom(load())
 
-/** Saved before anyone can see the change, so a crash never loses a signed purchase. */
-function update(change: (family: rules.Family) => rules.Family) {
-  const next = change($family.get())
-  if (next === $family.get()) return
+type Listener = (before: rules.Family, after: rules.Family) => void
+const listeners = new Set<Listener>()
+
+/** Hears about everything that happens in the family, but not about a whole family being replaced. */
+export function onFamilyChange(listener: Listener) {
+  listeners.add(listener)
+  return () => void listeners.delete(listener)
+}
+
+function save(next: rules.Family) {
   storage.set(KEY, JSON.stringify(next))
   $family.set(next)
+}
+
+/** Saved before anyone can see the change, so a crash never loses a signed purchase. */
+function update(change: (family: rules.Family) => rules.Family) {
+  const before = $family.get()
+  const next = change(before)
+  if (next === before) return
+  save(next)
+  listeners.forEach((listener) => listener(before, next))
 }
 
 function photoOf(id: string) {
@@ -30,6 +45,16 @@ function photoOf(id: string) {
 
 export const family = {
   get: () => $family.get(),
+  /** Takes over a saved family. It has no photos, so the ones still waiting on this phone are kept. */
+  replace(next: rules.Family) {
+    const photos = new Map($family.get().chores.map((chore) => [chore.id, chore.photoUri]))
+    const chores = next.chores.map((chore) =>
+      chore.status === 'review' ? { ...chore, photoUri: photos.get(chore.id) } : chore,
+    )
+    const kept = new Set(chores.map((chore) => chore.photoUri))
+    save({ ...rules.emptyFamily, ...next, chores })
+    photos.forEach((uri) => kept.has(uri) || deletePhoto(uri))
+  },
 
   setUp(name: string, currency: string) {
     update((current) => rules.addChild({ ...current, currency }, { id: randomUUID(), name, ...defaultLook(0) }))

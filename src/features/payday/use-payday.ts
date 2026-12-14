@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import type { Leg, Price } from '@/features/family/family'
+import { backup } from '@/features/backup/backup'
 import { family, useFamily } from '@/features/family/family-store'
 import { api, type Quote } from '@/features/market/api'
 import { formatMoney } from '@/features/market/money'
@@ -36,6 +37,8 @@ export function usePayday() {
   return useMutation({
     mutationFn: async ({ legs, quotes }: { legs: Leg[]; quotes: Quote[] }) => {
       if (!wallet) throw new Error('Connect your wallet first.')
+      // Stops here if another phone has a newer copy, where these chores may already be paid.
+      await backup.confirm()
       const signed = await signTransactions(quotes.map((quote) => readPurchase(quote.transaction, wallet)))
 
       const purchases = quotes.map((quote, i) => ({
@@ -58,6 +61,14 @@ export function usePayday() {
           choreIds: legs.find((leg) => leg.companyId === companyId)!.choreIds,
         })),
       )
+
+      try {
+        await backup.confirm()
+      } catch (error) {
+        // Safe to release, because nothing has been sent yet.
+        purchases.forEach(({ signature }) => family.release(signature))
+        throw error
+      }
 
       for (const { companyId, requestId, signature, signedTransaction } of purchases) {
         // An error here does not prove nothing was bought. `useSettlePurchases` finds out.

@@ -34,12 +34,17 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, body?: unknown): Promise<T> {
+type Options = { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; secret?: string }
+
+async function request<T>(path: string, body?: unknown, options: Options = {}): Promise<T> {
   let response: Response
   try {
     response = await fetch(`${BASE}${path}`, {
-      method: body ? 'POST' : 'GET',
-      headers: body ? { 'content-type': 'application/json' } : undefined,
+      method: options.method ?? (body ? 'POST' : 'GET'),
+      headers: {
+        ...(body ? { 'content-type': 'application/json' } : {}),
+        ...(options.secret ? { authorization: `Bearer ${options.secret}` } : {}),
+      },
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch {
@@ -54,6 +59,8 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
 
 const query = (params: Record<string, string>) => new URLSearchParams(params).toString()
 
+type SavedFamily = { data: string; version: string }
+
 export const api = {
   companies: (currency: string) => request<CompaniesResponse>(`/v1/companies?${query({ currency })}`),
   chart: (id: string, days: number) =>
@@ -63,4 +70,9 @@ export const api = {
     request<Outcome>('/v1/execute', input),
   status: ({ startedAt, ...input }: { companyId: string; wallet: string; signature: string; startedAt: number }) =>
     request<Outcome>(`/v1/status?${query({ ...input, startedAt: String(startedAt) })}`),
+  loadFamily: async (secret: string) =>
+    (await request<{ saved: SavedFamily | null }>('/v1/family', undefined, { secret })).saved ?? undefined,
+  saveFamily: async (secret: string, data: string, version: string | undefined) =>
+    (await request<{ version: string }>('/v1/family', { data, version }, { method: 'PUT', secret })).version,
+  removeFamily: async (secret: string) => void (await request('/v1/family', undefined, { method: 'DELETE', secret })),
 }

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { handle } from '../src/app.js'
 import { COMPANIES } from '../src/catalog.js'
 import { chartMaxAge, thin } from '../src/coingecko.js'
+import { limitWrites } from '../src/families.js'
 import { usdToUsdcRaw } from '../src/jupiter.js'
 import { checkPrice } from '../src/price-check.js'
 import { currentMultiplier, findOutcome, readOutcome, toShares } from '../src/solana.js'
@@ -163,5 +164,43 @@ describe('finding a purchase again', () => {
       {},
     )
     await expect(find()).rejects.toThrow('too many')
+  })
+})
+
+describe('saved families', () => {
+  const id = 'a'.repeat(64)
+  const call = async (method: string, body?: unknown, secret = id) => {
+    const response = await handle(
+      new Request('http://x/v1/family', {
+        body: body ? JSON.stringify(body) : undefined,
+        headers: { authorization: `Bearer ${secret}` },
+        method,
+      }),
+    )
+    return { body: await response.json(), status: response.status }
+  }
+
+  it('keeps one copy per secret and refuses to write over a newer one', async () => {
+    expect((await call('GET')).body).toEqual({ saved: null })
+    const first = (await call('PUT', { data: 'b25l' })).body.version
+    expect((await call('PUT', { data: 'dHdv' })).status).toBe(409)
+    const second = (await call('PUT', { data: 'dHdv', version: first })).body.version
+    expect((await call('PUT', { data: 'b2xk', version: first })).status).toBe(409)
+    expect((await call('GET')).body).toEqual({ saved: { data: 'dHdv', version: second } })
+    expect((await call('GET', undefined, 'b'.repeat(64))).body).toEqual({ saved: null })
+    await call('DELETE')
+    expect((await call('GET')).body).toEqual({ saved: null })
+  })
+
+  it('needs a whole secret and real data', async () => {
+    expect((await call('GET', undefined, 'short')).status).toBe(400)
+    expect((await call('PUT', { data: '{"name":"Zara"}' })).status).toBe(400)
+  })
+
+  it('slows down a caller that keeps writing', () => {
+    for (let i = 0; i < 30; i++) limitWrites('busy', 1_000)
+    expect(() => limitWrites('busy', 2_000)).toThrow('Too many')
+    expect(() => limitWrites('other', 2_000)).not.toThrow()
+    expect(() => limitWrites('busy', 70_000)).not.toThrow()
   })
 })

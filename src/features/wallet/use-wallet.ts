@@ -18,7 +18,8 @@ export type Wallet = {
   isReady: boolean
   connect: () => Promise<void>
   disconnect: () => Promise<void>
-  signMessage: (message: Uint8Array) => Promise<void>
+  /** Returns the signature, or the message followed by the signature. Wallets differ. */
+  signMessage: (message: Uint8Array) => Promise<Uint8Array>
   /** Serialized transactions in, signed ones out, in the same order. */
   signTransactions: (transactions: Uint8Array[]) => Promise<Uint8Array[]>
 }
@@ -59,7 +60,7 @@ export function useWallet(): Wallet {
       },
       signMessage: async (message) => {
         if (!owner) throw new Error('Connect your wallet first.')
-        await (await getSeeker()).signMessages([owner], [message])
+        return (await (await getSeeker()).signMessages([owner], [message]))[0]
       },
       signTransactions: async (transactions) => {
         const client = await getSeeker()
@@ -75,7 +76,7 @@ export function useWallet(): Wallet {
     isSeeker,
     connect: async () => void (await mobile.connect()),
     disconnect: mobile.disconnect,
-    signMessage: async (message) => void (await mobile.signMessages(message)),
+    signMessage: (message) => mobile.signMessages(message),
     signTransactions: (transactions) =>
       inBatches(transactions, DEFAULT_BATCH, async (batch) => {
         const decoder = getTransactionDecoder()

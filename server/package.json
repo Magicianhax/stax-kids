@@ -13,6 +13,7 @@
     "verify": "npm run typecheck && npm test"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {

@@ -4,6 +4,8 @@ import { View } from 'react-native'
 
 import type { Chore } from '@/features/family/family'
 import { choreIcon } from '@/features/family/chore-icon'
+import { useVault } from '@/features/backup/backup'
+import { useBackup } from '@/features/backup/use-backup'
 import { family, useFamily } from '@/features/family/family-store'
 import { formatMoney } from '@/features/market/money'
 import { Logo } from '@/features/market/ui'
@@ -11,9 +13,13 @@ import { useMarket } from '@/features/market/use-market'
 import { schedulePaydayReminder } from '@/features/payday/reminder'
 import { IconTile } from '@/features/shell/ui/icon'
 import { Button, IconButton, List, Row, Screen, Section } from '@/features/shell/ui/kit'
+import { useWallet } from '@/features/wallet/use-wallet'
 
 export default function ParentScreen() {
   const { children, chores, currency, purchases } = useFamily()
+  const { address } = useWallet()
+  const vault = useVault()
+  const { start } = useBackup()
   const review = chores.filter((chore) => chore.status === 'review')
   const approved = chores.filter((chore) => chore.status === 'approved')
   const todo = chores.filter((chore) => chore.status === 'todo')
@@ -62,6 +68,11 @@ export default function ParentScreen() {
         <Button icon="plus" onPress={() => router.push('/parent/new-chore')} variant="quiet">
           Add a chore
         </Button>
+        {address && !vault ? (
+          <Button icon="cloud-upload" loading={start.isPending} onPress={() => start.mutate()} variant="quiet">
+            Save my family
+          </Button>
+        ) : null}
       </Section>
     </Screen>
   )

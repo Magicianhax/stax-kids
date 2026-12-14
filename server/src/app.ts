@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { COMPANIES, findCompany } from './catalog.js'
 import { chartMaxAge, getChart, getMarkets, getUsdRate, SOL_ID } from './coingecko.js'
 import { AppError } from './errors.js'
+import { limitWrites, readFamily, removeFamily, writeFamily } from './families.js'
 import { execute, getOrder } from './jupiter.js'
 import { checkPrice } from './price-check.js'
 import { findOutcome, getMultipliers, getOutcome } from './solana.js'
@@ -109,6 +110,34 @@ function status(url: URL) {
   return findOutcome(input.signature, input.wallet, findCompany(input.companyId)!.mint, input.startedAt)
 }
 
+const familyId = z.string().regex(/^[0-9a-f]{64}$/)
+const familyBody = z.object({
+  data: z.base64().min(1).max(1_000_000),
+  /** The copy this change was made on top of. Missing for the first one. */
+  version: z.string().min(1).max(200).optional(),
+})
+
+/** Sent as a header, because addresses end up in logs. */
+function familyIdOf(request: Request) {
+  return familyId.parse(request.headers.get('authorization')?.replace(/^Bearer /, ''))
+}
+
+async function loadFamily(_: URL, request: Request) {
+  return { saved: (await readFamily(familyIdOf(request))) ?? null }
+}
+
+async function saveFamily(_: URL, request: Request) {
+  const id = familyIdOf(request)
+  const { data, version } = familyBody.parse(await request.json())
+  limitWrites(request.headers.get('x-real-ip') ?? 'local', Date.now())
+  return { version: await writeFamily(id, data, version) }
+}
+
+async function forgetFamily(_: URL, request: Request) {
+  await removeFamily(familyIdOf(request))
+  return { saved: null }
+}
+
 type Route = { run: (url: URL, request: Request) => Promise<unknown>; cache?: string | ((url: URL) => string) }
 
 const routes: Record<string, Route> = {
@@ -118,6 +147,9 @@ const routes: Record<string, Route> = {
     cache: (url) => `public, s-maxage=${chartMaxAge(Number(url.searchParams.get('days')))}, stale-while-revalidate=600`,
   },
   'GET /v1/status': { run: status },
+  'GET /v1/family': { run: loadFamily },
+  'PUT /v1/family': { run: saveFamily },
+  'DELETE /v1/family': { run: forgetFamily },
   'POST /v1/quote': { run: async (_, request) => quote(await request.json()) },
   'POST /v1/execute': { run: async (_, request) => runExecute(await request.json()) },
 }
